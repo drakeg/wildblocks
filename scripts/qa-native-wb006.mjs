@@ -119,7 +119,7 @@ async function quit(client){
  if(client.process.exitCode===null)client.process.kill('SIGKILL');
  client.process=null;
 }
-async function join(client){
+async function joinClient(client){
  await waitFor(client,function(){return Boolean(document.querySelector('[data-screen=join]'));});
  try{
   await call(client,function(url){
@@ -175,7 +175,7 @@ try{
  await writeFile(join(dataDir,'server.json'),JSON.stringify(fixture()));
  service=await startServer({dataDir,host:'127.0.0.1',port:0});
  for(const client of clients)launch(client);
- await Promise.all(clients.map(join));
+ await Promise.all(clients.map(joinClient));
  await delay(700);
  for(const client of clients){
   const before=await state(client);
@@ -205,7 +205,7 @@ try{
  }
  service=await startServer({dataDir,host:'127.0.0.1',port:0});
  for(const client of clients)launch(client);
- await Promise.all(clients.map(join));
+ await Promise.all(clients.map(joinClient));
  await delay(450);
  for(const client of clients){
   const after=await state(client);
