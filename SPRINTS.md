@@ -17,7 +17,7 @@ Added a focused test for actual production till/plant/crop-growth/eat actions, t
 Extend the existing read-only `window.wildblocksState` QA hook to expose exact facing, hunger, inventory and crop growth as defensive copies without authentication data. Native GUI acceptance and screenshots remain open; no saved data is mutated by diagnostics.
 
 ## Sprint 1 native acceptance harness follow-up (Nov 29, 2026)
-Added a reusable opt-in native Electron acceptance runner using a disposable `--user-data-dir`, isolated WorldLibrary fixtures, true keyboard movement/look and food interaction, full process quit/relaunch, backup restore/undo and screenshots. This is **not a product acceptance pass** until it succeeds on a real native desktop; the connected Mac is timing out. Keep existing world data and release assets unchanged.
+Added a reusable opt-in native Electron acceptance runner using a disposable `--user-data-dir`, isolated WorldLibrary fixtures, true keyboard movement/look and food interaction, full process quit/relaunch, backup restore/undo and screenshots. The Linux x64 packaging CI now exercises the runner with Xvfb and saves screenshots (check pending). Native macOS graphical acceptance remains unverified because the connected Mac is timing out. Keep existing world data and release assets unchanged.
 
 ## Sprint 2 — Beds and dependable respawn (Nov 16–22, 2026)
 Goal: complete WB-006 as a verified solo and multiplayer gameplay feature, then prepare v0.14.0 if remaining checks pass.
