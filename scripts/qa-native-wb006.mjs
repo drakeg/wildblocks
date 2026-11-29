@@ -107,7 +107,7 @@ async function waitFor(client,predicate,timeout=15000,...args){
  }
  let details;
  try{
-  details=await evaluate(client,'return {url:location.href,message:document.querySelector("#network-message")?.textContent,who:document.querySelector("#server-who")?.textContent,active:window.wildblocksState?.active};');
+  details=await evaluate(client,'return {url:location.href,address:document.querySelector("#server-address")?.value,connection:document.querySelector("#connection-message")?.textContent,message:document.querySelector("#network-message")?.textContent,who:document.querySelector("#server-who")?.textContent,active:window.wildblocksState?.active};');
  }catch(error){details={reason:String(error)};}
  throw Error(client.name+' timed out waiting for game UI: '+JSON.stringify(details)+'; Electron: '+client.log);
 }
@@ -185,6 +185,9 @@ function fixture(){
 try{
  await writeFile(join(dataDir,'server.json'),JSON.stringify(fixture()));
  service=await startServer({dataDir,host:'127.0.0.1',port:0});
+ const response=await fetch(service.url+'/api/status');
+ assert.equal(response.status,200,'disposable dedicated server must be reachable before client launch');
+ console.log('WB-006 QA server ready:',service.url);
  for(const client of clients)launch(client);
  await Promise.all(clients.map(joinClient));
  await delay(700);
