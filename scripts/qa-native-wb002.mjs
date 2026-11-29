@@ -29,6 +29,8 @@ const port=await new Promise((ok,fail)=>{
 let child;
 function launch(){
  const runnerFlags=process.env.WILDBLOCKS_QA_NO_SANDBOX==='1'?['--no-sandbox']:[];
+ if(process.env.WILDBLOCKS_QA_SOFTWARE_GL==='1')runnerFlags.push(
+  '--enable-unsafe-swiftshader','--use-angle=swiftshader','--ignore-gpu-blocklist');
  child=spawn(electron,[...runnerFlags,'--user-data-dir='+profile,'--remote-debugging-port='+port,root],{
   cwd:root,stdio:['ignore','ignore','pipe']
  });
