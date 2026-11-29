@@ -25,6 +25,9 @@ Goal: complete WB-006 as a verified solo and multiplayer gameplay feature, then 
 ## Sprint 2 reliability follow-up — Multiplayer sign-out (Nov 28, 2026)
 Fixed a discovered WB-003 save-safety regression: a multiplayer Sign Out had shown a false success after failed checkpoint/logout calls. Sign-out now requires a confirmed checkpoint and successful logout; failures remain visible and retryable. Automated regression tests and CI pending. No unrelated feature work was introduced.
 
+## Sprint 2 reliability follow-up — Durable server logout (Nov 28, 2026)
+Server logout previously revoked session credentials before the final save could complete. Save-before-revoke now preserves the retry path on disk failure, with isolated real HTTP regression coverage; CI pending and native client confirmation remains open.
+
 ## Sprint 3 — Saved multiplayer servers (planned)
 Goal: WB-007 saved server selection, secure address validation and helpful connection failures. First slice adds credential-free named address list, selection and removal. Desktop on-demand status checking added; native live UI and multi-client acceptance remain pending; game mode remains administrator-controlled.
 
