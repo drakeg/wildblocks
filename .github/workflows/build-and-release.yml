@@ -44,10 +44,11 @@ jobs:
         if: matrix.target == 'linux-x64'
         run: |
           command -v xvfb-run
-          xvfb-run -a --server-args="-screen 0 1280x900x24" timeout 180s npm run qa:native:wb002
+          xvfb-run -a --server-args="-screen 0 1280x900x24" timeout -k 10s 120s npm run qa:native:wb002
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           ELECTRON_DISABLE_GPU_SANDBOX: '1'
+          WILDBLOCKS_QA_NO_SANDBOX: '1'
       - name: Upload native QA screenshots
         if: always() && matrix.target == 'linux-x64'
         uses: actions/upload-artifact@v7
