@@ -210,6 +210,14 @@ try{
   });
   await delay(600);
   const after=await state(client);
+  const feedback=await evaluate(client,'return {target:document.querySelector("#target")?.textContent,toast:document.querySelector("#toast")?.textContent,active:window.wildblocksState?.active,facing:window.wildblocksState?.facing};');
+  console.log('WB-006 bed interaction:',JSON.stringify({
+   account:client.name,bedX:client.bedX,
+   beforePosition:before.state.player.position,beforeDirection:before.state.player.direction,
+   afterPosition:after.state.player.position,afterDirection:after.state.player.direction,
+   checkpoint:after.state.player.vitals.respawnBed,feedback
+  }));
+  await screenshot(client,'01-'+client.name+'-attempted-bed');
   assert.equal(after.status,200);
   assert.deepEqual(after.state.player.vitals.respawnBed,{x:client.bedX,y:13,z:30});
   assert(after.active,'native gameplay stays active after binding bed');
