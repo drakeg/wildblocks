@@ -138,7 +138,9 @@ async function joinClient(client){
  }
  await waitFor(client,function(url){
   return location.origin===new URL(url).origin &&
-   Boolean(document.querySelector('#login-button'));
+   typeof Object.getOwnPropertyDescriptor(window,'wildblocksState')?.get==='function' &&
+   document.querySelector('#login-button')?.disabled===false &&
+   document.querySelector('#server-account')?.hidden===false;
  },18000,service.url);
  await call(client,function(username,password){
   document.querySelector('#account-name').value=username;
