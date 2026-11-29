@@ -64,3 +64,7 @@ On November 9, 2026, all 11 packages were uploaded and nonempty; all 11 checksum
 ### Packaging network and Windows archive handling
 
 Native server bundles download an official pinned Node.js runtime and verify it against the official distribution checksum manifest before packaging. The build retries transient download failures; Windows ZIP extraction uses the runner's bsdtar. If the official distribution is unreachable, the build still fails rather than distributing an unverified runtime. Review the actual matrix logs before publishing or claiming platform support.
+
+## Optional WB-002 native desktop acceptance (maintainers)
+
+Run `npm ci` and `npm run qa:native:wb002` on a machine with a graphical desktop session, Node 24 and Electron support. The QA runner creates its **own temporary Electron profile**, seeds two disposable local world slots, uses real game keyboard input to move and turn, saves and quits, fully relaunches, confirms movement/facing persistence, eats food, and verifies the UI's backup restore and undo controls. It writes five screenshots to `build/qa-native-wb002/` (override with `WILDBLOCKS_QA_OUTPUT`) and deletes the temporary profile afterward. It never opens the human user's normal Wildblocks profile or worlds. The script requires a supported graphical session and is intentionally not in the headless CI test suite; a green `npm test` alone does **not** verify this acceptance. Record screenshots and any failed assertions before checking off WB-002.
