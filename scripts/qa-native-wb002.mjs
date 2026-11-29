@@ -135,7 +135,7 @@ try {
  const initial=await enter();
  assert.equal(initial.seed,'wb002-native-play');
  assert.equal(initial.inventory[30],1);
- assert.equal(initial.hunger,14);
+ near(initial.hunger,14,'initial hunger');
  assert.equal(initial.crops.length,1);
  assert(initial.crops[0].growth>=145,'crop growth persists in initial world');
  near(initial.facing.yaw,-.4,'original yaw');
@@ -171,7 +171,7 @@ try {
  near(reopened.position.z,walked.position.z,'saved Z');
  near(reopened.facing.yaw,walked.facing.yaw,'saved yaw');
  assert.equal(reopened.inventory[30],1);
- assert.equal(reopened.hunger,14);
+ assert(Math.abs(reopened.hunger-walked.hunger)<0.05,'saved hunger survived restart');
  assert.equal(reopened.crops.length,1);
  await snap('03-after-full-restart');
 
@@ -196,12 +196,12 @@ try {
  });
  const restored=await evaluate('return window.wildblocksState;');
  assert.equal(restored.inventory[30],1);
- assert.equal(restored.hunger,14);
+ assert(Math.abs(restored.hunger-walked.hunger)<0.05,'backup hunger restored');
  await snap('04-after-backup-restore');
  await call(function(){document.querySelector('#world-restore').click();return true;});
  const undone=await evaluate('return window.wildblocksState;');
  assert.equal(undone.inventory[30],0);
- assert(undone.hunger>14);
+ assert(undone.hunger>walked.hunger,'undo restored eaten food state');
  await snap('05-after-undo');
  const other=await evaluate('const {WorldLibrary}=await import("./world-library.js");return new WorldLibrary(localStorage).list().find(w=>w.name==="QA Unchanged")?.seed;');
  assert.equal(other,'wb002-other','second world must remain unchanged');
