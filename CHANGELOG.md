@@ -1,5 +1,7 @@
 ## Unreleased
 
+- WB-003: Keep the authenticated server session alive until the logout save succeeds; failed disk writes can be retried without losing the player's access. Add a temporary-directory HTTP failure/recovery test.
+
 - Fix the welcome screen displaying 0.13.0 when the published package is 0.13.1; require displayed and manifest versions to match in CI before future releases.
 
 - WB-003: Multiplayer sign-out no longer silently ignores failed final saves or logout requests; shows an actionable error without claiming the account signed out. Includes regression tests for checkpoint ordering and failures.
