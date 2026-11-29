@@ -28,7 +28,8 @@ const port=await new Promise((ok,fail)=>{
 });
 let child;
 function launch(){
- child=spawn(electron,['--user-data-dir='+profile,'--remote-debugging-port='+port,root],{
+ const runnerFlags=process.env.WILDBLOCKS_QA_NO_SANDBOX==='1'?['--no-sandbox']:[];
+ child=spawn(electron,[...runnerFlags,'--user-data-dir='+profile,'--remote-debugging-port='+port,root],{
   cwd:root,stdio:['ignore','ignore','pipe']
  });
  child.stderr.on('data',chunk=>process.stderr.write(String(chunk).slice(0,500)));
