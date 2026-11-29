@@ -105,7 +105,11 @@ async function waitFor(client,predicate,timeout=15000,...args){
   catch{}
   await delay(150);
  }
- throw Error(client.name+' timed out waiting for game UI: '+client.log);
+ let details;
+ try{
+  details=await evaluate(client,'return {url:location.href,message:document.querySelector("#network-message")?.textContent,who:document.querySelector("#server-who")?.textContent,active:window.wildblocksState?.active};');
+ }catch(error){details={reason:String(error)};}
+ throw Error(client.name+' timed out waiting for game UI: '+JSON.stringify(details)+'; Electron: '+client.log);
 }
 async function screenshot(client,name){
  const image=await rpc(client,'Page.captureScreenshot',{format:'png'});
@@ -143,9 +147,16 @@ async function joinClient(client){
   return true;
  },client.name,client.password);
  await waitFor(client,function(username){
-  return window.wildblocksState?.active===true &&
-    document.querySelector('#server-who')?.textContent.includes(username);
+  return Boolean(document.querySelector('#server-who')?.textContent.includes(username));
  },15000,client.name);
+ await call(client,function(){
+  if(!window.wildblocksState?.active)
+   document.dispatchEvent(new Event('pointerlockerror'));
+  return true;
+ });
+ await waitFor(client,function(){
+  return window.wildblocksState?.active===true;
+ },5000);
 }
 async function state(client){
  return call(client,async function(){
