@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: wildblocks-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  # Drop obsolete PR checks after new commits, never cancel main or release builds.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   package:
@@ -40,6 +41,24 @@ jobs:
         run: npm run check
       - name: Run all unit and server integration tests
         run: npm test
+      - name: Native Electron save/restart smoke (Linux x64 graphical Xvfb)
+        if: matrix.target == 'linux-x64'
+        run: |
+          command -v xvfb-run
+          xvfb-run -a --server-args="-screen 0 1280x900x24" timeout -k 10s 120s npm run qa:native:wb002
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ELECTRON_DISABLE_GPU_SANDBOX: '1'
+          WILDBLOCKS_QA_NO_SANDBOX: '1'
+          WILDBLOCKS_QA_SOFTWARE_GL: '1'
+      - name: Upload native QA screenshots
+        if: always() && matrix.target == 'linux-x64'
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-wb002-qa-screenshots
+          path: build/qa-native-wb002/*.png
+          if-no-files-found: warn
+          retention-days: 14
       - name: Audit locked dependencies
         run: npm audit --audit-level=high
       - name: Package client and standalone server
