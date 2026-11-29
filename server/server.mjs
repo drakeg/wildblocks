@@ -341,11 +341,13 @@ export async function startServer({
             state(u, Number(url.searchParams.get("revision"))),
           );
         if (path === "/api/logout" && req.method === "POST") {
-          sessions.delete(session.token);
+          // A failed disk write must not revoke the only session able to retry.
+          // Save the final account state first; invalidate the token only after success.
           u.active = false;
           u.holding = false;
           u.lastSeen = 0;
           dirty=true;save();
+          sessions.delete(session.token);
           loginCookie(res, "");
           return json(res, 200, { ok: true });
         }
