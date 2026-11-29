@@ -34,6 +34,9 @@ Fixed a discovered WB-003 save-safety regression: a multiplayer Sign Out had sho
 ## Sprint 2 reliability follow-up — Durable server logout (Nov 28, 2026)
 Server logout previously revoked session credentials before the final save could complete. Save-before-revoke now preserves the retry path on disk failure, with isolated real HTTP regression coverage; CI pending and native client confirmation remains open.
 
+## Sprint 2 native multiplayer acceptance follow-up (Nov 29, 2026)
+Add reproducible two-client Electron UI smoke using isolated profiles and disposable pre-registered accounts/bed world. It drives genuine login and R-to-bind-bed interactions, checks reciprocal presence, confirms distinct server-authoritative checkpoint storage across a full dedicated-server restart, and captures four screenshots. Linux x64 Xvfb CI is the first gate (pending); actual defeated-player graphical respawn and manual macOS packaged-build testing remain open.
+
 ## Sprint 3 — Saved multiplayer servers (planned)
 Goal: WB-007 saved server selection, secure address validation and helpful connection failures. First slice adds credential-free named address list, selection and removal. Desktop on-demand status checking added; native live UI and multi-client acceptance remain pending; game mode remains administrator-controlled.
 
