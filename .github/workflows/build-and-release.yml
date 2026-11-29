@@ -51,6 +51,22 @@ jobs:
           ELECTRON_DISABLE_GPU_SANDBOX: '1'
           WILDBLOCKS_QA_NO_SANDBOX: '1'
           WILDBLOCKS_QA_SOFTWARE_GL: '1'
+      - name: Native Electron two-client bed binding smoke (Linux x64 Xvfb)
+        if: matrix.target == 'linux-x64'
+        run: |
+          xvfb-run -a --server-args="-screen 0 1280x900x24" timeout -k 10s 150s npm run qa:native:wb006
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          WILDBLOCKS_QA_NO_SANDBOX: '1'
+          WILDBLOCKS_QA_SOFTWARE_GL: '1'
+      - name: Upload WB-006 native QA screenshots
+        if: always() && matrix.target == 'linux-x64'
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-wb006-qa-screenshots
+          path: build/qa-native-wb006/*.png
+          if-no-files-found: warn
+          retention-days: 14
       - name: Upload native QA screenshots
         if: always() && matrix.target == 'linux-x64'
         uses: actions/upload-artifact@v7
