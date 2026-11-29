@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: wildblocks-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  # Drop obsolete PR checks after new commits, never cancel main or release builds.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   package:
