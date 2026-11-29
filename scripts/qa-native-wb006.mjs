@@ -98,10 +98,10 @@ async function evaluate(client,expression){
 function call(client,fn,...args){
  return evaluate(client,'return ('+fn.toString()+')('+args.map(JSON.stringify).join(',')+')');
 }
-async function waitFor(client,predicate,timeout=15000){
+async function waitFor(client,predicate,timeout=15000,...args){
  const deadline=Date.now()+timeout;
  while(Date.now()<deadline){
-  try{if(await call(client,predicate))return;}
+  try{if(await call(client,predicate,...args))return;}
   catch{}
   await delay(150);
  }
@@ -135,7 +135,7 @@ async function join(client){
  await waitFor(client,function(url){
   return location.origin===new URL(url).origin &&
    Boolean(document.querySelector('#login-button'));
- },18000);
+ },18000,service.url);
  await call(client,function(username,password){
   document.querySelector('#account-name').value=username;
   document.querySelector('#account-password').value=password;
@@ -145,7 +145,7 @@ async function join(client){
  await waitFor(client,function(username){
   return window.wildblocksState?.active===true &&
     document.querySelector('#server-who')?.textContent.includes(username);
- }.bind(null,client.name),15000);
+ },15000,client.name);
 }
 async function state(client){
  return call(client,async function(){
