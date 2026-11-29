@@ -142,7 +142,7 @@ try {
  await snap('01-original-world');
 
  // Exercise real keyboard fallback handling; no test-only mutation of player.
- await call(function(){
+ await call(async function(){
   if(document.pointerLockElement)document.exitPointerLock();
   await new Promise(r=>setTimeout(r,50));
   dispatchEvent(new Event('pointerlockerror'));
@@ -176,7 +176,7 @@ try {
  await snap('03-after-full-restart');
 
  // Eat a food item through the actual Q handler, then restore/undo with UI.
- await call(function(){
+ await call(async function(){
   if(document.pointerLockElement)document.exitPointerLock();
   await new Promise(r=>setTimeout(r,50));
   dispatchEvent(new Event('pointerlockerror'));
