@@ -50,6 +50,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           ELECTRON_DISABLE_GPU_SANDBOX: '1'
           WILDBLOCKS_QA_NO_SANDBOX: '1'
+          WILDBLOCKS_QA_SOFTWARE_GL: '1'
       - name: Upload native QA screenshots
         if: always() && matrix.target == 'linux-x64'
         uses: actions/upload-artifact@v7
