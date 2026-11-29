@@ -204,6 +204,11 @@ try{
   assert.equal(before.state.players.length,1,'client must see exactly one peer');
   assert(before.state.players[0].name!==client.name);
   assert.equal(before.state.mode,'survival');
+  await rpc(client,'Page.bringToFront');
+  await waitFor(client,function(){
+   return window.wildblocksState?.active===true &&
+    document.querySelector('#target')?.textContent?.includes('Woven bed');
+  },16000);
   await call(client,function(){
    dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR',key:'r',bubbles:true}));
    return true;
