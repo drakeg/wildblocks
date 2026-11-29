@@ -124,7 +124,11 @@ async function quit(client){
  client.process=null;
 }
 async function joinClient(client){
- await waitFor(client,function(){return Boolean(document.querySelector('[data-screen=join]'));});
+ await waitFor(client,function(){
+  return typeof Object.getOwnPropertyDescriptor(window,'wildblocksState')?.get==='function' &&
+   Boolean(document.querySelector('[data-screen=join]')) &&
+   document.querySelector('#connect-button')?.disabled===false;
+ });
  try{
   await call(client,function(url){
    document.querySelector('[data-screen=join]').click();
