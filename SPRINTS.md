@@ -45,3 +45,6 @@ Refine WB-008 into a limited cooking/farming vertical slice, only after higher p
 
 ## Release rule
 Use [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md). Patch releases fix reliability/security; minor releases deliver backward-compatible game features; major releases require intentional incompatible behavior/data changes with migration guidance. A sprint ending does not trigger a release.
+
+## WB-006 graphical defeat follow-up (Nov 29, 2026)
+Extend disposable two-client Electron QA to stage a nighttime server restart with low-health accounts away from their independently bound beds. Require real server creature defeat, authoritative respawn counter, restored health, matching renderer and server landing coordinates, unchanged inventory and screenshots. CI validation pending; natural creature targeting and rendering timing may require tuning. No packaged macOS acceptance or release approval is claimed.
