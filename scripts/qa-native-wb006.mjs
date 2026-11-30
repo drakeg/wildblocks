@@ -174,9 +174,9 @@ async function state(client){
 }
 function fixture(){
  const world=new World('wb006-native-beds',1);
- // Clear the disposable arena for ordinary creature navigation.
- for(let x=12;x<=53;x++)for(let z=12;z<=53;z++)
-  for(let y=12;y<40;y++)world.set(x,y,z,y===12?7:0);
+ // Keep the established native bed-binding fixture for the first phase.
+ for(let x=25;x<=41;x++)for(let z=25;z<=39;z++)
+  for(let y=12;y<=20;y++)world.set(x,y,z,y===12?7:0);
  for(const x of [31,35])assert(world.set(x,13,30,33));
  const users=clients.map((client,i)=>{
   const salt=i?'ffeeddccbbaa00998877665544332211':'11223344556677889900aabbccddeeff';
@@ -240,6 +240,13 @@ try{
  }
  // Stage the isolated restart at night; real server creatures cause defeat.
  const world=World.restore(saved.world);
+ // Expand the arena only after the independent bed checkpoints are saved.
+ for(let x=12;x<=53;x++)for(let z=12;z<=53;z++)
+  for(let y=12;y<40;y++){
+   if(y===13&&z===30&&clients.some(client=>client.bedX===x))continue;
+   world.set(x,y,z,y===12?7:0);
+  }
+ saved.world=world.snapshot();
  const expected=new Map();
  for(const client of clients){
   const account=saved.users.find(u=>u.name===client.name);
