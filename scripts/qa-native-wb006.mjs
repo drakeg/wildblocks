@@ -205,6 +205,18 @@ try{
   assert(before.state.players[0].name!==client.name);
   assert.equal(before.state.mode,'survival');
   await rpc(client,'Page.bringToFront');
+  // Switching native windows intentionally pauses gameplay on blur. Resume
+  // through the existing play action and use the supported keyboard fallback.
+  await call(client,function(){
+   if(!window.wildblocksState?.active){
+    const enter=document.querySelector('#welcome-enter');
+    const welcome=document.querySelector('#welcome');
+    if(enter&&welcome&&!welcome.hidden)enter.click();
+    else document.querySelector('#play').click();
+    document.dispatchEvent(new Event('pointerlockerror'));
+   }
+   return true;
+  });
   await waitFor(client,function(){
    return window.wildblocksState?.active===true &&
     document.querySelector('#target')?.textContent?.includes('Woven bed');
