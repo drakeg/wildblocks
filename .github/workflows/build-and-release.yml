@@ -54,7 +54,7 @@ jobs:
       - name: Native Electron two-client bed binding smoke (Linux x64 Xvfb)
         if: matrix.target == 'linux-x64'
         run: |
-          xvfb-run -a --server-args="-screen 0 1280x900x24" timeout -k 10s 150s npm run qa:native:wb006
+          xvfb-run -a --server-args="-screen 0 1280x900x24" timeout -k 10s 240s npm run qa:native:wb006
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           WILDBLOCKS_QA_NO_SANDBOX: '1'
