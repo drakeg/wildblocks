@@ -11,6 +11,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {World,MATERIALS} from '../dist/world.js';
+import {bedLanding} from '../dist/bed-spawn.js';
 import {startServer} from '../server/server.mjs';
 
 const root=fileURLToPath(new URL('..',import.meta.url));
@@ -173,8 +174,9 @@ async function state(client){
 }
 function fixture(){
  const world=new World('wb006-native-beds',1);
- for(let x=25;x<=41;x++)for(let z=25;z<=39;z++)
-  for(let y=12;y<=20;y++)world.set(x,y,z,y===12?7:0);
+ // Clear the disposable arena for ordinary creature navigation.
+ for(let x=12;x<=53;x++)for(let z=12;z<=53;z++)
+  for(let y=12;y<40;y++)world.set(x,y,z,y===12?7:0);
  for(const x of [31,35])assert(world.set(x,13,30,33));
  const users=clients.map((client,i)=>{
   const salt=i?'ffeeddccbbaa00998877665544332211':'11223344556677889900aabbccddeeff';
@@ -236,6 +238,19 @@ try{
   const account=saved.users.find(u=>u.name===client.name);
   assert.deepEqual(account.vitals.respawnBed,{x:client.bedX,y:13,z:30});
  }
+ // Stage the isolated restart at night; real server creatures cause defeat.
+ const world=World.restore(saved.world);
+ const expected=new Map();
+ for(const client of clients){
+  const account=saved.users.find(u=>u.name===client.name);
+  account.position={x:client.bedX+.5,y:13.05,z:38.5};
+  account.vitals.health=1;account.vitals.hunger=10;
+  expected.set(client.name,{landing:bedLanding(world,account.vitals.respawnBed),
+   respawns:account.vitals.respawns??0,inventory:account.inventory});
+  assert(expected.get(client.name).landing,'fixture requires safe bed landing');
+ }
+ saved.survival.elapsed=400;
+ await writeFile(join(dataDir,'server.json'),JSON.stringify(saved));
  service=await startServer({dataDir,host:'127.0.0.1',port:0});
  for(const client of clients)launch(client);
  await Promise.all(clients.map(joinClient));
@@ -247,7 +262,25 @@ try{
   assert.equal(after.state.players.length,1);
   await screenshot(client,'02-'+client.name+'-after-server-restart');
  }
- console.log(JSON.stringify({ok:true,scenario:'WB-006 two independent native bed checkpoints',
+ // Poll concurrently so neither player's first respawn is missed.
+ await Promise.all(clients.map(async client=>{
+  const want=expected.get(client.name);
+  await waitFor(client,async function(want){
+   const response=await fetch('/api/state',{credentials:'same-origin'});
+   if(!response.ok)return false;
+   const {player}=await response.json();
+   const local=window.wildblocksState;
+   const near=p=>p&&['x','y','z'].every(k=>Math.abs(p[k]-want.landing[k])<.2);
+   return player.vitals.respawns>want.respawns && player.vitals.health===20 &&
+    near(player.position)&&near(local?.position)&&local.health===20&&local.active;
+  },85000,want);
+  const after=await state(client);
+  assert(after.state.player.vitals.respawns>want.respawns);
+  assert.deepEqual(after.state.player.inventory,want.inventory);
+  assert.deepEqual(after.state.player.vitals.respawnBed,{x:client.bedX,y:13,z:30});
+  await screenshot(client,'03-'+client.name+'-after-defeat');
+ }));
+ console.log(JSON.stringify({ok:true,scenario:'WB-006 two independent native bed checkpoints and graphical respawn',
   clients:clients.map(c=>c.name),screenshots:output,server:'disposable and deleted'}));
 }catch(error){
  process.exitCode=1;
