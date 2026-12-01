@@ -156,14 +156,25 @@ async function joinClient(client){
  await waitFor(client,function(username){
   return Boolean(document.querySelector('#server-who')?.textContent.includes(username));
  },15000,client.name);
+ // Authentication can complete while the native window is backgrounded.
+ // Enter the world explicitly: a synthetic pointer-lock fallback alone may
+ // report active without dismissing the welcome overlay or starting gameplay.
+ await rpc(client,'Page.bringToFront');
  await call(client,function(){
+  const welcome=document.querySelector('#welcome');
+  if(welcome&&!welcome.hidden){
+   const enter=document.querySelector('#welcome-enter');
+   if(!enter||enter.disabled)throw Error('Signed-in Enter World control unavailable');
+   enter.click();
+  }
   if(!window.wildblocksState?.active)
    document.dispatchEvent(new Event('pointerlockerror'));
   return true;
  });
  await waitFor(client,function(){
-  return window.wildblocksState?.active===true;
- },5000);
+  return window.wildblocksState?.active===true &&
+   document.querySelector('#welcome')?.hidden===true;
+ },7000);
 }
 async function state(client){
  return call(client,async function(){
@@ -221,6 +232,7 @@ try{
   });
   await waitFor(client,function(){
    return window.wildblocksState?.active===true &&
+    document.querySelector('#welcome')?.hidden===true &&
     document.querySelector('#target')?.textContent?.includes('Woven bed');
   },16000);
   await call(client,function(){
