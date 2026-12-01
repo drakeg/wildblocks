@@ -130,10 +130,44 @@ async function joinClient(client){
    Boolean(document.querySelector('[data-screen=join]')) &&
    document.querySelector('#connect-button')?.disabled===false;
  });
+ // WB-007: use the actual saved-server UI, not an injected URL.
+ // This exercises credential-free storage, named list rendering, desktop
+ // status probing, selecting the stored address, and actual navigation.
+ await call(client,function(url,name){
+  document.querySelector('[data-screen=join]').click();
+  document.querySelector('#server-address').value=url;
+  document.querySelector('#saved-server-name').value=name;
+  document.querySelector('#save-server-button').click();
+  return true;
+ },service.url,client.name+' QA server');
+ await waitFor(client,function(url,name){
+  const row=[...document.querySelectorAll('.saved-server-entry')].find(
+   entry=>entry.querySelector('[data-address]')?.dataset.address===url);
+  const stored=localStorage.getItem('wildblocks.saved-servers.v1')||'';
+  return row?.querySelector('[data-check-address]') &&
+   row.textContent.includes(name) && stored.includes(url) &&
+   !/password|session|token/i.test(stored);
+ },5000,service.url,client.name+' QA server');
+ await screenshot(client,'00-'+client.name+'-saved-server');
+ await call(client,function(url){
+  const row=[...document.querySelectorAll('.saved-server-entry')].find(
+   entry=>entry.querySelector('[data-address]')?.dataset.address===url);
+  row.querySelector('[data-check-address]').click();
+  return true;
+ },service.url);
+ await waitFor(client,function(url){
+  const row=[...document.querySelectorAll('.saved-server-entry')].find(
+   entry=>entry.querySelector('[data-address]')?.dataset.address===url);
+  return row?.querySelector('.saved-server-status')?.dataset.state==='online' &&
+   row.querySelector('.saved-server-status').textContent.includes('Survival');
+ },9000,service.url);
  try{
   await call(client,function(url){
-   document.querySelector('[data-screen=join]').click();
-   document.querySelector('#server-address').value=url;
+   const row=[...document.querySelectorAll('.saved-server-entry')].find(
+    entry=>entry.querySelector('[data-address]')?.dataset.address===url);
+   row.querySelector('[data-address]').click();
+   if(document.querySelector('#server-address').value!==url)
+    throw Error('Saved server selection failed');
    document.querySelector('#connect-button').click();
    return true;
   },service.url);
