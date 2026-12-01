@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version: '26.13.1'
+          node-version: '26.14.0'
       - name: Verify successful CI and merge current trusted PR
         env:
           GH_TOKEN: ${{ github.token }}
