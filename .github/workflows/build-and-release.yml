@@ -78,7 +78,17 @@ jobs:
       - name: Audit locked dependencies
         run: npm audit --audit-level=high
       - name: Package client and standalone server
-        run: npm run package:release
+        shell: bash
+        run: |
+          # Electron's upstream release CDN can temporarily return 618/5xx.
+          # Keep checksum verification in package-release.mjs; never publish a
+          # partial build. A persistent failure still fails the job.
+          for attempt in 1 2 3; do
+            if npm run package:release; then exit 0; fi
+            if [ "$attempt" -eq 3 ]; then exit 1; fi
+            echo "Packaging attempt $attempt failed; retrying after upstream cooldown."
+            sleep $((attempt * 15))
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: packages-${{ matrix.target }}
