@@ -293,9 +293,25 @@ try{
   assert.equal(after.state.players.length,1);
   await screenshot(client,'02-'+client.name+'-after-server-restart');
  }
- // Poll concurrently so neither player's first respawn is missed.
- await Promise.all(clients.map(async client=>{
+ // Electron pauses input on window blur, and only one native window can hold
+ // keyboard focus at once. Real server creatures attack active players only.
+ // Keep both clients connected but foreground each in turn to verify its
+ // own real defeat and graphical respawn; simultaneous attacks are covered by
+ // the independent server integration test.
+ for(const client of clients){
   const want=expected.get(client.name);
+  await rpc(client,'Page.bringToFront');
+  await call(client,function(){
+   const welcome=document.querySelector('#welcome');
+   if(welcome&&!welcome.hidden)document.querySelector('#welcome-enter')?.click();
+   if(!window.wildblocksState?.active)
+    document.dispatchEvent(new Event('pointerlockerror'));
+   return true;
+  });
+  await waitFor(client,function(){
+   return window.wildblocksState?.active===true &&
+    document.querySelector('#welcome')?.hidden===true;
+  },7000);
   await waitFor(client,async function(want){
    const response=await fetch('/api/state',{credentials:'same-origin'});
    if(!response.ok)return false;
@@ -304,13 +320,13 @@ try{
    const near=p=>p&&['x','y','z'].every(k=>Math.abs(p[k]-want.landing[k])<.2);
    return player.vitals.respawns>want.respawns && player.vitals.health===20 &&
     near(player.position)&&near(local?.position)&&local.health===20&&local.active;
-  },85000,want);
+  },70000,want);
   const after=await state(client);
   assert(after.state.player.vitals.respawns>want.respawns);
   assert.deepEqual(after.state.player.inventory,want.inventory);
   assert.deepEqual(after.state.player.vitals.respawnBed,{x:client.bedX,y:13,z:30});
   await screenshot(client,'03-'+client.name+'-after-defeat');
- }));
+ }
  console.log(JSON.stringify({ok:true,scenario:'WB-006 two independent native bed checkpoints and graphical respawn',
   clients:clients.map(c=>c.name),screenshots:output,server:'disposable and deleted'}));
 }catch(error){
