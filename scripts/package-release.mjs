@@ -78,10 +78,14 @@ await download(baseURL+runtimeArchive,runtimeFile);
 const expected = (await readFile(checksumFile,'utf8')).split(/\r?\n/).find(line=>line.endsWith(' '+runtimeArchive))?.split(/\s+/)[0];
 const actual = createHash('sha256').update(await readFile(runtimeFile)).digest('hex');
 if (!expected || expected !== actual) throw Error('Official Node runtime checksum mismatch.');
-// Windows runners ship bsdtar, which extracts the official ZIP without PowerShell's
-// Expand-Archive / .NET overload ambiguity. The archive's SHA-256 is verified above.
-if (platform === 'win32') run('tar',['-xf',runtimeFile,'-C',stage]);
-else run('tar',['-xzf',runtimeFile,'-C',stage]);
+// Windows has a built-in BSD tar.exe that understands ZIP. The Git Bash tar
+// ahead of it on PATH is GNU tar: it interprets drive letters as remote hosts
+// and rejects ZIP files. Use SystemRoot to select native Windows tar directly.
+// The official Node runtime archive is SHA-256 verified above, before extraction.
+if (platform === 'win32') {
+  const systemTar = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
+  run(systemTar,['-xf',runtimeArchive],{cwd:stage});
+} else run('tar',['-xzf',runtimeArchive],{cwd:stage});
 const serverFolder = join(stage,`Wildblocks-Server-${pkg.version}-${target}`);
 await buildPortable(serverFolder);
 const runtimeTarget = join(serverFolder,'runtime',platform === 'win32' ? '' : 'bin');

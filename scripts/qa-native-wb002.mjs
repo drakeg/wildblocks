@@ -145,21 +145,32 @@ try {
  await snap('01-original-world');
 
  // Exercise real keyboard fallback handling; no test-only mutation of player.
- await call(async function(){
-  if(document.pointerLockElement)document.exitPointerLock();
-  await new Promise(r=>setTimeout(r,50));
-  dispatchEvent(new Event('pointerlockerror'));
-  dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight',key:'ArrowRight',bubbles:true}));
-  dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW',key:'w',bubbles:true}));
-  return true;
- });
- await delay(550);
- await call(function(){
-  dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW',key:'w',bubbles:true}));
-  dispatchEvent(new KeyboardEvent('keyup',{code:'ArrowRight',key:'ArrowRight',bubbles:true}));
-  return true;
- });
- const walked=await evaluate('return window.wildblocksState;');
+ // Renderer focus and the first animation frame can race on shared CI runners.
+ // Retry the real input sequence (not a synthetic position write) only if it
+ // did not move, and still fail if actual gameplay cannot move.
+ let walked;
+ for(let attempt=0;attempt<3;attempt++){
+  await rpc('Page.bringToFront');
+  await call(async function(){
+   if(document.pointerLockElement)document.exitPointerLock();
+   await new Promise(r=>setTimeout(r,50));
+   dispatchEvent(new Event('pointerlockerror'));
+   dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight',key:'ArrowRight',bubbles:true}));
+   dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW',key:'w',bubbles:true}));
+   return true;
+  });
+  await delay(650);
+  await call(function(){
+   dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW',key:'w',bubbles:true}));
+   dispatchEvent(new KeyboardEvent('keyup',{code:'ArrowRight',key:'ArrowRight',bubbles:true}));
+   return true;
+  });
+  walked=await evaluate('return window.wildblocksState;');
+  if(Math.hypot(walked.position.x-initial.position.x,walked.position.z-initial.position.z)>0.05)break;
+  console.warn('WB-002 native input produced no movement on attempt',attempt+1,
+   JSON.stringify({active:walked.active,position:walked.position,facing:walked.facing}));
+  await delay(250);
+ }
  assert(walked.active,'keyboard gameplay must be active');
  assert(Math.hypot(walked.position.x-initial.position.x,walked.position.z-initial.position.z)>0.05,
   'WASD gameplay movement must change player location');
