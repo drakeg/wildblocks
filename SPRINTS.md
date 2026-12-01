@@ -48,3 +48,7 @@ Use [RELEASES.md](RELEASES.md) and [CHANGELOG.md](CHANGELOG.md). Patch releases 
 
 ## WB-006 graphical defeat follow-up (Nov 29, 2026)
 Extend disposable two-client Electron QA to stage a nighttime server restart with low-health accounts away from their independently bound beds. Require real server creature defeat, authoritative respawn counter, restored health, matching renderer and server landing coordinates, unchanged inventory and screenshots. CI validation pending; natural creature targeting and rendering timing may require tuning. No packaged macOS acceptance or release approval is claimed.
+
+## CI reliability follow-up (Dec 1, 2026)
+
+PR #62's first build [run 46566807194](https://github.com/drakeg/wildblocks/actions/runs/46566807194) ran 120/120 unit and integration tests successfully on affected Linux runners, but native WB-002 graphical QA detected no keyboard movement on the first input sequence (Linux x64), and the Electron release asset CDN returned HTTP 618 while downloading SHA256 metadata during Linux ARM64 packaging. A focused CI repair retries genuine keyboard input only when it fails to move, with diagnostics and the original movement assertion preserved; packaging retries transient upstream download failures while retaining official runtime checksum verification and failing after three attempts. New PR checks must pass before these defects can be considered resolved; no new native or release-binary acceptance is claimed.
