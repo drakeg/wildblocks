@@ -80,8 +80,10 @@ const actual = createHash('sha256').update(await readFile(runtimeFile)).digest('
 if (!expected || expected !== actual) throw Error('Official Node runtime checksum mismatch.');
 // Windows runners ship bsdtar, which extracts the official ZIP without PowerShell's
 // Expand-Archive / .NET overload ambiguity. The archive's SHA-256 is verified above.
-if (platform === 'win32') run('tar',['-xf',runtimeFile,'-C',stage]);
-else run('tar',['-xzf',runtimeFile,'-C',stage]);
+// Invoke tar from staging with a relative ZIP filename: Git Bash interprets
+// an absolute Windows drive path as a remote archive host.
+if (platform === 'win32') run('tar',['-xf',runtimeArchive],{cwd:stage});
+else run('tar',['-xzf',runtimeArchive],{cwd:stage});
 const serverFolder = join(stage,`Wildblocks-Server-${pkg.version}-${target}`);
 await buildPortable(serverFolder);
 const runtimeTarget = join(serverFolder,'runtime',platform === 'win32' ? '' : 'bin');
