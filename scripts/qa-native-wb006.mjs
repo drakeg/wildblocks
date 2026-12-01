@@ -247,7 +247,7 @@ try{
  assert.equal(response.status,200,'disposable dedicated server must be reachable before client launch');
  console.log('WB-006 QA server ready:',service.url);
  for(const client of clients)launch(client);
- await Promise.all(clients.map(joinClient));
+ for(const client of clients)await joinClient(client);
  await delay(700);
  for(const client of clients){
   const before=await state(client);
@@ -323,7 +323,7 @@ try{
  await writeFile(join(dataDir,'server.json'),JSON.stringify(saved));
  service=await startServer({dataDir,host:'127.0.0.1',port:0});
  for(const client of clients)launch(client);
- await Promise.all(clients.map(joinClient));
+ for(const client of clients)await joinClient(client);
  await delay(450);
  for(const client of clients){
   const after=await state(client);
