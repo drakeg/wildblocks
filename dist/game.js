@@ -1239,7 +1239,10 @@ function renderSavedServerList(){
       check.textContent="Check";check.setAttribute("aria-label","Check availability of "+entry.name);
       check.dataset.checkAddress=entry.address;row.append(check);
     }
-    row.append(remove);list.append(row);
+    const join=document.createElement("button");join.type="button";join.className="saved-server-join";
+    join.textContent="Join";join.setAttribute("aria-label","Join saved server "+entry.name);
+    join.dataset.joinAddress=entry.address;
+    row.append(join,remove);list.append(row);
   }
 }
 $("save-server-button").onclick=()=>{
@@ -1254,7 +1257,13 @@ $("saved-servers-list").onclick=event=>{
   const remove=event.target.closest("[data-remove-address]");
   const select=event.target.closest("[data-address]");
   const check=event.target.closest("[data-check-address]");
-  if(check){
+  const join=event.target.closest("[data-join-address]");
+  if(join){
+    if($("connect-button").disabled)return;
+    $("server-address").value=join.dataset.joinAddress;
+    $("saved-server-name").value="";
+    $("connect-button").click();
+  }else if(check){
     const status=check.parentElement.querySelector(".saved-server-status");
     check.disabled=true;status.textContent="Checking…";
     window.wildblocksDesktop.serverStatus(check.dataset.checkAddress).then(result=>{

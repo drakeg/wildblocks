@@ -145,6 +145,7 @@ async function joinClient(client){
    entry=>entry.querySelector('[data-address]')?.dataset.address===url);
   const stored=localStorage.getItem('wildblocks.saved-servers.v1')||'';
   return row?.querySelector('[data-check-address]') &&
+   row.querySelector('[data-join-address]')?.getAttribute('aria-label')==='Join saved server '+name &&
    row.textContent.includes(name) && stored.includes(url) &&
    !/password|session|token/i.test(stored);
  },5000,service.url,client.name+' QA server');
@@ -162,15 +163,19 @@ async function joinClient(client){
    row.querySelector('.saved-server-status').textContent.includes('Survival');
  },9000,service.url);
  try{
-  await call(client,function(url){
+  await call(client,function(url,directJoin){
    const row=[...document.querySelectorAll('.saved-server-entry')].find(
     entry=>entry.querySelector('[data-address]')?.dataset.address===url);
-   row.querySelector('[data-address]').click();
-   if(document.querySelector('#server-address').value!==url)
-    throw Error('Saved server selection failed');
-   document.querySelector('#connect-button').click();
+   if(directJoin){
+    row.querySelector('[data-join-address]').click();
+   }else{
+    row.querySelector('[data-address]').click();
+    if(document.querySelector('#server-address').value!==url)
+     throw Error('Saved server selection failed');
+    document.querySelector('#connect-button').click();
+   }
    return true;
-  },service.url);
+  },service.url,client.name==='NativeBedTwo');
  }catch(error){
   // Navigation can close the original CDP execution context after Join.
   if(!String(error).includes('context')&&!String(error).includes('WebSocket'))throw error;
@@ -242,7 +247,7 @@ try{
  assert.equal(response.status,200,'disposable dedicated server must be reachable before client launch');
  console.log('WB-006 QA server ready:',service.url);
  for(const client of clients)launch(client);
- await Promise.all(clients.map(joinClient));
+ for(const client of clients)await joinClient(client);
  await delay(700);
  for(const client of clients){
   const before=await state(client);
@@ -318,7 +323,7 @@ try{
  await writeFile(join(dataDir,'server.json'),JSON.stringify(saved));
  service=await startServer({dataDir,host:'127.0.0.1',port:0});
  for(const client of clients)launch(client);
- await Promise.all(clients.map(joinClient));
+ for(const client of clients)await joinClient(client);
  await delay(450);
  for(const client of clients){
   const after=await state(client);

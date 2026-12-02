@@ -66,3 +66,9 @@ Windows archive extraction follow-up: run 46597034712 proved Git Bash's tar is G
 ## Sprint 3 native saved-server acceptance (Dec 1, 2026)
 
 WB-007 native integration follow-up: extend existing disposable two-client Electron QA to save each temporary localhost server with a label through the visible UI, assert credential-free saved storage, render/select its saved entry, perform the real desktop status check (compatible Survival server), and join through the normal Connect button. Repeat after the disposable dedicated-server restart to cover address changes, while retaining all WB-006 bed/respawn assertions. Screenshots include the saved-server list. Local syntax/unit tests and Linux Xvfb CI are required before marking acceptance complete; manual packaged client acceptance remains separate.
+
+## Sprint 3 saved-server direct Join usability (Dec 1, 2026)
+
+Add an accessible Join button to each credential-free saved server entry, reusing the existing validated Connect handler and its error reporting. This avoids a separate Select then Join step without changing address validation or storing passwords. Extend isolated two-client native QA so one account exercises Select + Join and the other exercises the new direct Join, both before and after server restart. Do not mark native acceptance verified until the full required CI matrix passes.
+
+Native QA post-merge regression follow-up (Dec 1, 2026): main workflow 46599759499 exposed a two-client window focus race at the end of concurrent sign-in: one Electron client lost focus and became inactive while the second entered gameplay. Serialize only the initial login/enter-world assertions to respect exclusive native window focus; retain both simultaneous connected clients, independent checkpoint validation, gameplay, server restart and defeat/respawn assertions. A fresh Linux Xvfb run must prove the fix; no gameplay assertions are skipped.
