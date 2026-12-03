@@ -1242,7 +1242,10 @@ function renderSavedServerList(){
     const join=document.createElement("button");join.type="button";join.className="saved-server-join";
     join.textContent="Join";join.setAttribute("aria-label","Join saved server "+entry.name);
     join.dataset.joinAddress=entry.address;
-    row.append(join,remove);list.append(row);
+    const edit=document.createElement("button");edit.type="button";edit.className="saved-server-edit";
+    edit.textContent="Rename";edit.setAttribute("aria-label","Rename saved server "+entry.name);
+    edit.dataset.editAddress=entry.address;
+    row.append(join,edit,remove);list.append(row);
   }
 }
 $("save-server-button").onclick=()=>{
@@ -1258,7 +1261,16 @@ $("saved-servers-list").onclick=event=>{
   const select=event.target.closest("[data-address]");
   const check=event.target.closest("[data-check-address]");
   const join=event.target.closest("[data-join-address]");
-  if(join){
+  const edit=event.target.closest("[data-edit-address]");
+  if(edit){
+    const entry=readSavedServers(localStorage).find(item=>item.address===edit.dataset.editAddress);
+    if(!entry)return;
+    $("server-address").value=entry.address;
+    $("saved-server-name").value=entry.name;
+    $("saved-server-name").focus();
+    $("saved-server-name").select();
+    $("connection-message").textContent="Edit the server name, then choose Save this server. The address stays the same.";
+  }else if(join){
     if($("connect-button").disabled)return;
     $("server-address").value=join.dataset.joinAddress;
     $("saved-server-name").value="";
