@@ -76,3 +76,7 @@ Native QA post-merge regression follow-up (Dec 1, 2026): main workflow 465997594
 ## Sprint 3 — Saved server rename/removal acceptance (Dec 3, 2026)
 
 WB-007 next slice adds an accessible Rename button to every saved-server row. It fills the existing name/address fields, focuses and selects the current name, and uses the existing Save action to update the entry in place, without persisting any credentials. Extend disposable two-client native Electron acceptance to verify one-row rename and no duplicate saved address, remove a temporary second entry while preserving the primary, and then check availability and join the original server. Existing bed/respawn acceptance remains enabled. Require local test/audit checks and the seven-job CI matrix before merging. Manual packaged app review remains outstanding.
+
+### WB-007 native QA restart assertion repair (Dec 3, 2026)
+
+PR #67 Linux Xvfb run 47139761321 failed at the second client startup after the dedicated-server restart. The native test incorrectly asserted that the saved-server list had exactly one entry, although the prior phase intentionally persisted the original saved address and the restarted server is assigned a new localhost port. This is expected persisted UI data, not a gameplay defect. Updated the test to assert that the current server address occurs exactly once with its renamed label and that the temporary removed entry is absent, while leaving older saved entries untouched. Both initial and restarted worlds must still complete all real interactions before CI approval.

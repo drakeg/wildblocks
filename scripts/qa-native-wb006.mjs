@@ -167,9 +167,12 @@ async function joinClient(client){
  await waitFor(client,function(url,name){
   const rows=[...document.querySelectorAll('.saved-server-entry')];
   const stored=JSON.parse(localStorage.getItem('wildblocks.saved-servers.v1'));
-  return rows.length===1 && stored.length===1 &&
-   stored[0].address===url && stored[0].name===name+' renamed' &&
-   rows[0].querySelector('[data-join-address]')?.getAttribute('aria-label')==='Join saved server '+name+' renamed';
+  const matching=rows.filter(row=>
+   row.querySelector('[data-address]')?.dataset.address===url);
+  const entries=stored.filter(entry=>entry.address===url);
+  return matching.length===1 && entries.length===1 &&
+   entries[0].name===name+' renamed' &&
+   matching[0].querySelector('[data-join-address]')?.getAttribute('aria-label')==='Join saved server '+name+' renamed';
  },5000,service.url,client.name+' QA server');
  // Remove a second disposable entry without touching the selected game server.
  await call(client,function(){
@@ -185,8 +188,11 @@ async function joinClient(client){
  });
  await waitFor(client,function(url){
   const stored=JSON.parse(localStorage.getItem('wildblocks.saved-servers.v1'));
-  return stored.length===1 && stored[0].address===url &&
-   document.querySelectorAll('.saved-server-entry').length===1;
+  const rows=[...document.querySelectorAll('.saved-server-entry')];
+  return stored.filter(entry=>entry.address===url).length===1 &&
+   !stored.some(entry=>entry.address==='http://127.0.0.1:41999') &&
+   rows.filter(row=>row.querySelector('[data-address]')?.dataset.address===url).length===1 &&
+   !rows.some(row=>row.querySelector('[data-remove-address]')?.dataset.removeAddress==='http://127.0.0.1:41999');
  },5000,service.url);
  await screenshot(client,'00-'+client.name+'-saved-server');
  await call(client,function(url){
