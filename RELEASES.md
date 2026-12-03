@@ -78,3 +78,7 @@ Run `npm ci` and `npm run qa:native:wb006` in a graphical desktop session. This 
 The disposable two-client `npm run qa:native:wb006` workflow also tests the saved multiplayer server UI: it names and saves each temporary address, confirms saved list selection without stored passwords, probes the running Wildblocks server through the desktop status control, and joins through the normal UI. It repeats after a dedicated-server restart and stores a `00-*-saved-server.png` screenshot for each client. This is Linux Xvfb automated graphical acceptance when its CI job passes, not manual validation of packaged client builds.
 
 Saved multiplayer entries now provide a direct **Join** button alongside Select, Check, and Remove. Native two-client QA verifies both the direct action and the existing Select + Join path with temporary localhost servers. No passwords or tokens are retained in saved addresses.
+
+### Saved server name editing
+
+In the Multiplayer menu, each saved address has **Rename**, **Join**, **Check** (desktop) and **Remove** actions. Rename preloads the current name and address; edit the name and choose **Save this server** to update the existing entry without creating another. Credentials are never saved. The optional disposable two-client native QA also checks rename and remove without touching real accounts or save directories. Automated Linux Electron acceptance does not replace testing downloaded macOS/Windows client packages.

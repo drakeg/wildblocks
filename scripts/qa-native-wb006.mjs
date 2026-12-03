@@ -149,6 +149,45 @@ async function joinClient(client){
    row.textContent.includes(name) && stored.includes(url) &&
    !/password|session|token/i.test(stored);
  },5000,service.url,client.name+' QA server');
+ // Rename through visible controls, without losing or duplicating the address.
+ await call(client,function(url,name){
+  const row=[...document.querySelectorAll('.saved-server-entry')].find(
+   entry=>entry.querySelector('[data-address]')?.dataset.address===url);
+  const edit=row.querySelector('[data-edit-address]');
+  if(edit?.getAttribute('aria-label')!=='Rename saved server '+name ||
+     edit.tabIndex!==0)throw Error('Accessible saved server Rename control missing');
+  edit.click();
+  if(document.activeElement!==document.querySelector('#saved-server-name') ||
+     document.querySelector('#saved-server-name').value!==name)
+    throw Error('Rename did not focus existing saved server name');
+  document.querySelector('#saved-server-name').value=name+' renamed';
+  document.querySelector('#save-server-button').click();
+  return true;
+ },service.url,client.name+' QA server');
+ await waitFor(client,function(url,name){
+  const rows=[...document.querySelectorAll('.saved-server-entry')];
+  const stored=JSON.parse(localStorage.getItem('wildblocks.saved-servers.v1'));
+  return rows.length===1 && stored.length===1 &&
+   stored[0].address===url && stored[0].name===name+' renamed' &&
+   rows[0].querySelector('[data-join-address]')?.getAttribute('aria-label')==='Join saved server '+name+' renamed';
+ },5000,service.url,client.name+' QA server');
+ // Remove a second disposable entry without touching the selected game server.
+ await call(client,function(){
+  const extra='http://127.0.0.1:41999';
+  document.querySelector('#server-address').value=extra;
+  document.querySelector('#saved-server-name').value='Remove me';
+  document.querySelector('#save-server-button').click();
+  const row=[...document.querySelectorAll('.saved-server-entry')].find(
+   entry=>entry.querySelector('[data-remove-address]')?.dataset.removeAddress===extra);
+  if(!row)throw Error('Disposable saved server missing');
+  row.querySelector('[data-remove-address]').click();
+  return true;
+ });
+ await waitFor(client,function(url){
+  const stored=JSON.parse(localStorage.getItem('wildblocks.saved-servers.v1'));
+  return stored.length===1 && stored[0].address===url &&
+   document.querySelectorAll('.saved-server-entry').length===1;
+ },5000,service.url);
  await screenshot(client,'00-'+client.name+'-saved-server');
  await call(client,function(url){
   const row=[...document.querySelectorAll('.saved-server-entry')].find(
