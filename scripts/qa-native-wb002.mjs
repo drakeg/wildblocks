@@ -144,6 +144,9 @@ try {
  await evaluate('location.reload();return true;');
  await delay(350);
  const initial=await enter();
+ const zoneHud=await evaluate('return document.querySelector("#survival-hud")?.textContent;');
+ assert.match(zoneHud,/Reach|Highlands|Wilds|Meadows|Outskirts|Alderwick|Stonehaven|Briar Crossing|Copper Hollow/,
+  'Native HUD must show a named town or wilderness zone');
  assert.equal(initial.seed,'wb002-native-play',
   'Client did not load the disposable WB-002 fixture; a published older package may predate this QA contract.');
  assert.equal(initial.inventory[30],1);

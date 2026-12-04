@@ -1,4 +1,5 @@
 import { WorldLibrary } from "./world-library.js";
+import { zoneAt } from "./zones.js";
 import { normalizeServerAddress, readSavedServers, saveServer, removeServer } from "./saved-servers.js";
 import { FOOD, MAX_HUNGER, CROP_SECONDS, eatFood, vitalsSnapshot } from "./food.js";
 import { bindBed, respawnNotice } from "./bed-spawn.js";
@@ -1510,9 +1511,9 @@ function renderSurvival(time){
     }
     mesh.position.set(m.x,m.y+Math.sin(time*.005+m.id)*.025,m.z);mesh.rotation.y=Math.atan2(m.x-position.x,m.z-position.z);
   }
-  const town=world.towns.find(t=>Math.hypot(t.x-position.x,t.z-position.z)<15);
-  const location=town?" · "+town.name:"";
-  const text=mode==='creative'?`${day.label} · Creative · no hostile creatures`:`${day.label} · Health ${vitals.health}/${MAX_HEALTH} · Hunger ${Math.ceil(vitals.hunger??MAX_HUNGER)}/${MAX_HUNGER} · Armor ${Math.round(protection(tools)*100)}% · ${weapon(tools).name}${location}`;
+  const zone=zoneAt(world,position);
+  const location=zone?" · "+zone.name:"";
+  const text=(mode==='creative'?`${day.label} · Creative · no hostile creatures`:`${day.label} · Health ${vitals.health}/${MAX_HEALTH} · Hunger ${Math.ceil(vitals.hunger??MAX_HUNGER)}/${MAX_HUNGER} · Armor ${Math.round(protection(tools)*100)}% · ${weapon(tools).name}`)+location;
   if($('survival-hud').textContent!==text)$('survival-hud').textContent=text;
   $('survival-hud').classList.toggle('hungry',mode!=='creative'&&vitals.hunger<5);
   $('survival-hud').classList.toggle('hurt',vitals.hurt>0&&vitals.hurt<2);

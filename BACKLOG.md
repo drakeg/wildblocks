@@ -16,3 +16,7 @@ The authoritative details and acceptance status remain in [tasks/todo.md](tasks/
 For WB-001, WB-003 and WB-004 see the completed technical evidence in the authoritative [backlog](tasks/todo.md). The standards adoption work preserves and supplements those records. New urgent problems should be logged and fixed ahead of speculative gameplay expansion.
 
 **Intake policy:** New feature requests enter the backlog first, with scope and acceptance criteria, and are assigned to a Sprint during prioritization. Only confirmed urgent break/fix work may interrupt the current Sprint. Do not implement or merge exploratory feature work before Sprint assignment.
+
+## World expansion intake — Dec 4, 2026
+
+The MMO-like direction is now tracked in [WORLD_EXPANSION.md](WORLD_EXPANSION.md) and [tasks/todo.md](tasks/todo.md). Prioritize **WB-010 named town/outskirts/wilderness zones**, then **WB-011 durable connected regions**, **WB-012 progressively larger settlements/cities**, **WB-013 dungeons**, **WB-014 parties/raids**, and **WB-015 world navigation**. Gameplay milestones are independent, testable slices; the current 64×64 overworld is not already a multi-zone MMO. Do not overwrite legacy player builds, change game authority to client-side, or claim dungeons/raids shipped ahead of playable validation.
