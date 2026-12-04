@@ -44,7 +44,8 @@ test('WB-011 rejects traversal, invalid identity, and corrupt data without overw
  await store.save('safe',world);
  const filename=store.path('safe');
  const good=await readFile(filename,'utf8');
- assert.equal((await stat(filename)).mode&0o777,0o600);
+ // NTFS inherits Windows ACLs; Node's POSIX permission bits do not map to NTFS.
+ if(process.platform!=='win32')assert.equal((await stat(filename)).mode&0o777,0o600);
  world.snapshot=()=>({format:'wildblocks',version:1,seed:'bad',edits:[[2,4,5,999]]});
  await assert.rejects(()=>store.save('safe',world),/invalid block edit/i);
  assert.equal(await readFile(filename,'utf8'),good);
