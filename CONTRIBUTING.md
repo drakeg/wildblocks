@@ -20,3 +20,7 @@ The root README badge block is owned by `scripts/badges.mjs`, which verifies the
 
 ## Reporting vulnerabilities
 Use the private contact guidance in [SECURITY.md](SECURITY.md); avoid publishing credentials, user saves or working exploits in issues.
+
+### Dependency update review policy (WB-005)
+
+Renovate's `renovate.json` is the source of dependency update policy. Updates are submitted as PRs and still require all seven build, security, Docker and platform jobs before automatic merging. All major version updates receive `requires-manual-review`; even a green CI cannot auto-merge them. Inspect Electron/packager breaking changes and test actual packaged clients before manually merging. Renovate's weekly lockfile maintenance is enabled, but its occurrence depends on the external Renovate app and its schedule. Check the bot's latest PR/event before declaring updater functionality healthy. Run `npm test`, `npm run check`, and `npm audit --audit-level=high` when changing this policy; the regression tests enforce the connection between labels and the CI merge gate.

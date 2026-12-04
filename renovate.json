@@ -1,6 +1,19 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
+  "extends": ["config:recommended"],
+  "labels": ["dependencies"],
+  "lockFileMaintenance": {"enabled": true},
+  "packageRules": [
+    {
+      "description": "Breaking dependency upgrades must be reviewed instead of merged by the CI gate",
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["requires-manual-review"]
+    },
+    {
+      "description": "Electron and packager changes affect signed desktop artifacts and need separate review when breaking",
+      "matchPackageNames": ["electron", "@electron/packager"],
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["requires-manual-review"]
+    }
   ]
 }
