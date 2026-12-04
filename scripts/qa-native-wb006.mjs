@@ -5,10 +5,11 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {scryptSync} from 'node:crypto';
-import {mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
+import {access,mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {createServer} from 'node:net';
 import {tmpdir} from 'node:os';
-import {join,resolve} from 'node:path';
+import {constants as fsConstants} from 'node:fs';
+import {isAbsolute,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {World,MATERIALS} from '../dist/world.js';
 import {bedLanding} from '../dist/bed-spawn.js';
@@ -16,10 +17,16 @@ import {startServer} from '../server/server.mjs';
 
 const root=fileURLToPath(new URL('..',import.meta.url));
 const output=resolve(process.env.WILDBLOCKS_QA_OUTPUT||join(root,'build','qa-native-wb006'));
-const electron=createRequire(import.meta.url)('electron');
+const packagedExecutable=process.env.WILDBLOCKS_QA_PACKAGED_EXECUTABLE;
+const electron=packagedExecutable||createRequire(import.meta.url)('electron');
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 if(typeof electron!=='string'||!globalThis.WebSocket)
  throw Error('Native QA requires npm ci and Node 24+.');
+if(packagedExecutable){
+ if(!isAbsolute(packagedExecutable))throw Error('Packaged client executable must use an absolute path.');
+ await access(packagedExecutable,fsConstants.X_OK);
+ console.log('WB-006 testing packaged clients in disposable profiles:',packagedExecutable);
+}
 const dataDir=await mkdtemp(join(tmpdir(),'wb006-server-'));
 const profileRoot=await mkdtemp(join(tmpdir(),'wb006-clients-'));
 await mkdir(output,{recursive:true});
@@ -47,7 +54,8 @@ const flags=()=>{
 };
 function launch(client){
  client.process=spawn(electron,[...flags(),'--user-data-dir='+client.profile,
-  '--remote-debugging-port='+client.port,root],{cwd:root,stdio:['ignore','ignore','pipe']});
+  '--remote-debugging-port='+client.port,...(packagedExecutable?[]:[root])],{
+  cwd:root,stdio:['ignore','ignore','pipe']});
  client.log='';
  client.process.stderr.on('data',chunk=>client.log=(client.log+String(chunk)).slice(-4000));
 }
