@@ -121,3 +121,7 @@ WB-006 packaged client test evidence (December 3, 2026): locally built macOS ARM
 ### WB-010 initial zone identity (post-v0.14.0 development, not released)
 
 New worlds and legacy saves may display deterministic town-center, settlement-outskirts and wilderness-region names in both Survival and Creative HUD. The display uses the existing town locations and player position; there is no save migration, change to blocks, multiplayer authority, or world-size increase. This is a first navigational affordance, **not** connected zones, new cities, dungeons or raids. Those are separate future milestones in WORLD_EXPANSION.md and must not be shown as released until implemented and play-tested.
+
+### WB-011 region persistence foundation (post-v0.14.0, unreleased development)
+
+`RegionStore` can independently validate, save and reload region World snapshots under a dedicated `regions/` folder using atomic temporary writes (0600 Unix file permissions; Windows follows its folder ACLs). Legacy `server.json` and all current accounts/saves are untouched. There is no player travel, region streaming, new city, dungeon, or raid in this first prerequisite; do not advertise them as shipped until actual in-game integration passes native and server integration acceptance.

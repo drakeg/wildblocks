@@ -35,3 +35,7 @@
 ## Iteration and acceptance
 
 Keep Sprint 4 WB-005 dependency-policy CI/review active and finish it first. The first *gameplay* increment (WB-010 zone labeling) is deliberately bounded and may proceed as a new sprint after its dependency guardrail is merged. Each following story must have a separate PR, automated unit/integration coverage, native graphical acceptance where affected, seven-job CI, and postmerge `main` verification. Actual multiplayer instancing and cities are **future deliverables**, not retroactively implied by the zone-label UI.
+
+### WB-011 phase 1 implementation status — durable region files (December 4, 2026)
+
+The isolated `RegionStore` stores each region's voxel edits and seed independently in a namespaced directory, with strict ID validation, snapshot validation and atomic writes. It is intentionally **not wired to the live server yet**: current gameplay remains in its existing single primary world; migration or travel cannot inadvertently modify player data. The following phase must implement region-specific server authority and verified travel in one contiguous player workflow before this story may be considered playable.

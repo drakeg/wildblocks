@@ -123,3 +123,7 @@ Maintain Renovate as the configured dependency updater and enable weekly lockfil
 ### WB-010 implementation slice — named regions
 
 The first gameplay slice introduces `dist/zones.js` as a deterministic, read-only location classifier (existing town center, outskirts, and four named wilderness reaches). Both Creative and Survival HUDs display the current zone. Unit tests cover town/outskirts thresholds, all reaches, invalid coordinates, reload determinism and unchanged save snapshot. Extend the actual WB-002 native graphical test to assert a visible zone label. There are no new city blocks or independent maps yet; WB-011/012 are separately scheduled and require server-side transition/save architecture first. Verify native macOS and full seven-job CI before merging.
+
+## Sprint 6 — WB-011 durable region persistence prerequisite (Dec 4, 2026)
+
+Start with isolated region snapshots in `server/region-store.mjs`. Strong ID validation and atomic, fsynced writes protect against path traversal and partial replacement; stored worlds revalidate through the existing World.restore routine. Region data is separate from `server.json`, which remains untouched and authoritative for all current players. Unit tests demonstrate two independent persistent regions, reload, invalid-ID rejection, corruption detection and preservation of the old server file. This **does not yet expose travel**; subsequent Sprint 6 slices must build server-authorized transitions and one playable new region. See tasks/sprints/06.md for acceptance.
