@@ -95,7 +95,7 @@ This request is committed as a **phased** product direction. Technical scope, de
 **Dependencies:** Finish current WB-005 PR CI and merge, preserve WB-002/WB-006 product evidence.
 
 ### WB-011 — Connected persistent regions (8 points, split into sub-stories)
-**Status:** Backlog, after WB-010.
+**Status:** In progress, phase 1 independent region snapshot storage; real world travel still pending.
 **Outcome:** Players cross between multiple persistent regions while retaining inventory, identity and return location.
 **Acceptance:** Two real persistent regions, safe server-authoritative travel, stable region IDs, no cross-region edits or account leaks, retry/rollback on failed travel, restart test; original existing world remains the untouched legacy starting region.
 
