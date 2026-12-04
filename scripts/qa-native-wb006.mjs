@@ -33,9 +33,9 @@ const freePort=()=>new Promise((ok,fail)=>{
 });
 const clients=[
  {name:'NativeBedOne',password:'native-bed-qa-password-111',bedX:31,
-  profile:join(profileRoot,'player-one'),port:await freePort()},
+  profile:join(profileRoot,'player-one'),port:await freePort(),offlinePort:await freePort()},
  {name:'NativeBedTwo',password:'native-bed-qa-password-222',bedX:35,
-  profile:join(profileRoot,'player-two'),port:await freePort()}
+  profile:join(profileRoot,'player-two'),port:await freePort(),offlinePort:await freePort()}
 ];
 let service;
 const flags=()=>{
@@ -175,25 +175,41 @@ async function joinClient(client){
    matching[0].querySelector('[data-join-address]')?.getAttribute('aria-label')==='Join saved server '+name+' renamed';
  },5000,service.url,client.name+' QA server');
  // Remove a second disposable entry without touching the selected game server.
- await call(client,function(){
-  const extra='http://127.0.0.1:41999';
+ const offline='http://127.0.0.1:'+client.offlinePort;
+ await call(client,function(extra){
   document.querySelector('#server-address').value=extra;
-  document.querySelector('#saved-server-name').value='Remove me';
+  document.querySelector('#saved-server-name').value='Offline QA server';
   document.querySelector('#save-server-button').click();
   const row=[...document.querySelectorAll('.saved-server-entry')].find(
+   entry=>entry.querySelector('[data-check-address]')?.dataset.checkAddress===extra);
+  if(!row)throw Error('Disposable offline saved server missing');
+  row.querySelector('[data-check-address]').click();
+  return true;
+ },offline);
+ // Actual Electron IPC status must report an unreachable localhost endpoint.
+ await waitFor(client,function(extra){
+  const row=[...document.querySelectorAll('.saved-server-entry')].find(
+   entry=>entry.querySelector('[data-check-address]')?.dataset.checkAddress===extra);
+  return row?.querySelector('.saved-server-status')?.dataset.state==='unreachable' &&
+   /cannot reach|unavailable/i.test(row.querySelector('.saved-server-status').textContent) &&
+   row.querySelector('[data-check-address]')?.disabled===false;
+ },9000,offline);
+ await screenshot(client,'00-'+client.name+'-offline-server');
+ await call(client,function(extra){
+  const row=[...document.querySelectorAll('.saved-server-entry')].find(
    entry=>entry.querySelector('[data-remove-address]')?.dataset.removeAddress===extra);
-  if(!row)throw Error('Disposable saved server missing');
+  if(!row)throw Error('Disposable offline saved server missing');
   row.querySelector('[data-remove-address]').click();
   return true;
- });
- await waitFor(client,function(url){
+ },offline);
+ await waitFor(client,function(url,extra){
   const stored=JSON.parse(localStorage.getItem('wildblocks.saved-servers.v1'));
   const rows=[...document.querySelectorAll('.saved-server-entry')];
   return stored.filter(entry=>entry.address===url).length===1 &&
-   !stored.some(entry=>entry.address==='http://127.0.0.1:41999') &&
+   !stored.some(entry=>entry.address===extra) &&
    rows.filter(row=>row.querySelector('[data-address]')?.dataset.address===url).length===1 &&
-   !rows.some(row=>row.querySelector('[data-remove-address]')?.dataset.removeAddress==='http://127.0.0.1:41999');
- },5000,service.url);
+   !rows.some(row=>row.querySelector('[data-remove-address]')?.dataset.removeAddress===extra);
+ },5000,service.url,offline);
  await screenshot(client,'00-'+client.name+'-saved-server');
  await call(client,function(url){
   const row=[...document.querySelectorAll('.saved-server-entry')].find(

@@ -82,3 +82,7 @@ Saved multiplayer entries now provide a direct **Join** button alongside Select,
 ### Saved server name editing
 
 In the Multiplayer menu, each saved address has **Rename**, **Join**, **Check** (desktop) and **Remove** actions. Rename preloads the current name and address; edit the name and choose **Save this server** to update the existing entry without creating another. Credentials are never saved. The optional disposable two-client native QA also checks rename and remove without touching real accounts or save directories. Automated Linux Electron acceptance does not replace testing downloaded macOS/Windows client packages.
+
+### WB-007 offline saved-server test
+
+The opt-in disposable two-client native Electron QA now checks a saved address with no active listener using the real desktop status IPC, verifies an explicit offline status, removes the offline entry, then verifies the real online server and joins. A dynamically allocated unused port replaces the previous fixed-port fixture. Screenshot artifacts include `00-*-offline-server.png`; this remains automated Linux graphical evidence, not a downloaded-client manual pass.

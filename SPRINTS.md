@@ -80,3 +80,7 @@ WB-007 next slice adds an accessible Rename button to every saved-server row. It
 ### WB-007 native QA restart assertion repair (Dec 3, 2026)
 
 PR #67 Linux Xvfb run 47139761321 failed at the second client startup after the dedicated-server restart. The native test incorrectly asserted that the saved-server list had exactly one entry, although the prior phase intentionally persisted the original saved address and the restarted server is assigned a new localhost port. This is expected persisted UI data, not a gameplay defect. Updated the test to assert that the current server address occurs exactly once with its renamed label and that the temporary removed entry is absent, while leaving older saved entries untouched. Both initial and restarted worlds must still complete all real interactions before CI approval.
+
+## Sprint 3 WB-007 offline/recovery acceptance (Dec 3, 2026)
+
+Extend the existing two-client isolated Electron QA to verify the real desktop status IPC reports `unreachable` for a saved localhost address with no listener; the Check control must recover from loading state, offer a clear offline message and remain usable. Remove that temporary offline entry through its visible button and confirm the primary server is unaffected before checking it online and joining. Allocate an unused TCP port dynamically rather than assuming a fixed port is free. Keep the existing server restart, bed binding and graphical defeat/respawn acceptance enabled. This tests actual GUI behavior rather than only a mocked fetch.
