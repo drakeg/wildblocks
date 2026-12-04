@@ -1,16 +1,19 @@
-Wildblocks 0.13.1 — Save reliability maintenance release
+Wildblocks 0.14.0 — Beds, saved multiplayer servers, and reliability
 
-This patch builds on 0.13.0's named worlds and local backups. It contains no new terrain, creatures, crafting items or save-format changes.
+This backward-compatible minor release delivers gameplay and multiplayer improvements since 0.13.1.
 
-- Desktop Save & Quit and window close require an explicit successful checkpoint before closing the game. If saving fails or times out, the game and any hosted server remain open so you can retry or export your world.
-- Returning to local play or stopping an in-app hosted server now reports checkpoint failure instead of discarding unsaved progress.
-- Added tests for failed save/quit, retry, late or untrusted checkpoint responses, and backup restoration failure, undo and isolation between separate world slots.
-- Updated Electron to 45.3.2. GitHub Actions uses Node.js 26.13.1 for building; dedicated-server packages continue to bundle the existing Node 24 runtime.
+- Craft Woven beds and interact with them to set a personal respawn point. Your checkpoint persists through server restarts. If the bed is missing or blocked, Survival falls back to a safe camp landing.
+- Save multiplayer server addresses with labels, then Select, Join, Rename, Check availability, or Remove them. Only addresses and names are saved locally; no passwords or tokens are stored.
+- Saved-server status distinguishes compatible online servers from unreachable or incompatible endpoints. The server administrator still controls Survival/Creative mode.
+- Improved multiplayer sign-out and shutdown behavior to retain a retry path when final checkpoint saves fail instead of claiming success.
+- Updated Electron and dependencies; packaging verifies official Node runtime checksums and retries temporary download failures.
 
-Existing 0.13.0 worlds and backups remain in place. Back up important worlds using Export World before upgrading. No migration or world reset is required.
+Upgrading existing worlds
 
-[Downloads and platform launch instructions](https://github.com/drakeg/wildblocks/blob/main/RELEASES.md)
+Your existing saved worlds, inventories, player positions and backups should remain available. Export important worlds and back up dedicated-server data before upgrading. No intentional save-format break or world reset is required. New gameplay features are available in existing worlds where craftable materials are accessible.
 
-Validation: current merged-main packaging CI passed on macOS ARM64/x64, Windows x64 and Linux ARM64/x64, with the portable server built separately. Isolated macOS native-source QA verified world selection, two-world persistence, save/reopen, backup restore/undo and player position/facing persistence. Inventory acquisition and crop growth have automated coverage but their complete native UI replay remains unverified. Individual packaged binaries have not all been manually launched.
+Testing and limitations
 
-Mac binaries are ad-hoc signed, not Apple-notarized. Windows binaries are not Authenticode signed. See RELEASES.md for installation details.
+The full automated seven-job matrix builds client and server packages for macOS ARM64/x64, Windows x64, and Linux ARM64/x64, plus the portable server and Docker smoke. Real Linux graphical Electron acceptance covers local save/restart and multiplayer beds/respawn. On an Apple Silicon Mac, locally built macOS ARM64 client binaries passed those two graphical scenarios in isolated profiles. Published v0.14.0 downloads and native Windows/Linux/macOS Intel graphical play remain to be verified by users after publication; do not infer manual acceptance from green packaging CI. This release is not Apple-notarized or Windows Authenticode signed.
+
+See RELEASES.md for per-platform downloads, SHA256 verification, startup and backup instructions.

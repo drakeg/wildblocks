@@ -102,3 +102,7 @@ Extend the existing disposable two-client Electron acceptance runner to support 
 ### WB-006 local packaged macOS ARM64 acceptance (December 3, 2026)
 
 The locally packaged macOS ARM64 client from main 950d150 passed the complete two-client native WB-006 acceptance on the connected Apple Silicon Mac. Two disposable Electron profiles interacted with independent Woven beds, persisted checkpoints through a temporary server restart, and completed actual graphical defeat/respawn. Screenshots were saved under build/qa-packaged-wb006-macos-arm64. No personal profiles or world data were touched. This is not acceptance of a published download or Windows/Linux package.
+
+## v0.14.0 release candidate — Sprint 2/3 milestone (December 3, 2026)
+
+Prepare a backwards-compatible minor release consolidating WB-006 craftable personal respawn beds, WB-007 saved multiplayer server UX, save/quit reliability, updated Electron dependencies and cross-platform packaging fixes. Version package.json, package-lock.json, README current-game heading, native welcome menu, CHANGELOG and RELEASE-NOTES consistently. Gate publication on seven required CI jobs and post-merge release manifest verification. Existing v0.13.1 assets remain immutable. Isolated locally packaged macOS ARM64 WB-002/WB-006 acceptance is verified; published v0.14.0 download, Windows/Linux GUI and signed/notarized client acceptance require separate verification and must be explicitly documented.
