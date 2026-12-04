@@ -83,3 +83,38 @@ Status: Ready, In progress, Blocked, Review, Done. Points are relative scope. Pr
 **Acceptance criteria to refine before Sprint assignment:** A new Survival player can gather inputs, craft and place the first mechanism quickly; components work for local and server players under server authority; existing saves and inventory remain backward compatible; removal/replacement and restart preserve expected behavior; costs and usability are tested in real gameplay. Creative mode can prototype freely.
 **Dependencies:** Stability and gameplay acceptance for WB-002/WB-006, confirmed roadmap priority. **Commercialization:** Do not assert player demand or willingness to pay without evidence.
 **Process:** Requirements enter the backlog first unless they are urgent break/fix; prioritize and assign a slice in Sprint planning before merging gameplay code.
+
+## MMO-style worlds, settlements, dungeons and raids — new direction (December 4, 2026)
+
+This request is committed as a **phased** product direction. Technical scope, dependency order, saved-data guarantees and release gates are documented in [WORLD_EXPANSION.md](../WORLD_EXPANSION.md). Keep the existing small seed-generated towns intact while new connected regions are developed. No wholesale swap to an unrelated MMO framework.
+
+### WB-010 — Named town and wilderness zones (2 points)
+**Status:** Planned for Sprint 5; first implementation slice is deterministic read-only zone identity and HUD presentation, not additional maps or content.
+**Outcome:** Players know which town, outskirts or wilderness area they inhabit.
+**Acceptance:** Stable region IDs and human names for existing worlds; center/outskirts/wilderness transitions; both Survival and Creative HUD text; no edits to saved world structure; deterministic across seed and full reload; native UI acceptance and seven-job CI.
+**Dependencies:** Finish current WB-005 PR CI and merge, preserve WB-002/WB-006 product evidence.
+
+### WB-011 — Connected persistent regions (8 points, split into sub-stories)
+**Status:** Backlog, after WB-010.
+**Outcome:** Players cross between multiple persistent regions while retaining inventory, identity and return location.
+**Acceptance:** Two real persistent regions, safe server-authoritative travel, stable region IDs, no cross-region edits or account leaks, retry/rollback on failed travel, restart test; original existing world remains the untouched legacy starting region.
+
+### WB-012 — Villages, trade towns and city districts (5+ points, refine)
+**Status:** Backlog, after region travel.
+**Outcome:** Visually distinct inhabited settlements with useful services, roads and memorable landmarks, including one larger city.
+**Acceptance:** Deterministic generation in new regions, varied scale/layout, save-safe building and interactive stations, no overwriting existing player builds, original textures/assets and real gameplay walk-through.
+
+### WB-013 — First dungeon (5+ points, refine)
+**Status:** Backlog, after multi-region/instance lifecycle foundation.
+**Outcome:** Discoverable dungeon entrance, explorable rooms, encounters and a boss with a return path and replay rules.
+**Acceptance:** One complete playable dungeon with solo/group entry, server-owned spawns/loot, persistence/reset and disconnect recovery; no item duplication or lost saves.
+
+### WB-014 — Party and raid systems (8+ points, refine)
+**Status:** Backlog, after first dungeon.
+**Outcome:** Cooperative challenging raids with controlled group access and rewards.
+**Acceptance:** Party invites/leave/kick, authenticated group entry, encounter stages, group reward accounting, reconnect/timeout and concurrent-player tests, safe failure recovery.
+
+### WB-015 — Region map, challenge tiers and travel journal (3+ points, refine)
+**Status:** Backlog, after region/settlement foundation.
+**Outcome:** Players can plan adventures and understand travel distance, danger and destinations.
+**Acceptance:** Clear original map UI, discoverability, readable waypoints and accessibility in desktop packaged clients.
