@@ -8,7 +8,7 @@ The authoritative details and acceptance status remain in [tasks/todo.md](tasks/
 | P0 | CI/release health | Latest main requires continued monitoring | Diagnose failures and verify recovery; keep all packaging targets enabled |
 | P1 | WB-006 | Implemented; product acceptance incomplete | Native bed rendering and full multiplayer client-to-client demonstration |
 | P1 | WB-005 | Dependency automation investigation | Verify a fresh updater run, not just a clean npm audit |
-| P1 | WB-007 | Implemented; native UI acceptance pending | Native save/status/select/direct Join validated in PRs #64–65; verify accessible rename/removal, persistence and packaged-client usability |
+| P1 | WB-007 | Implemented; native UI acceptance pending | Native save/rename/remove/status/select/direct Join verified; finish offline UI recovery and packaged-client acceptance |
 | P2 | WB-008 | Candidate | Refine cooking/food vertical slice after primary gameplay reliability |
 | P2 | WB-009 | New idea · unassigned | Easy-to-craft automation: switches, triggers, timers and advanced devices, with plentiful resources and accessible building workflows |
 | P2 | Business validation | Exploratory hypothesis | Identify likely SMB operator (education/community/event), test willingness to pay before billing or SaaS scope |
