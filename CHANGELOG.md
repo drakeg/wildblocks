@@ -1,5 +1,13 @@
 ## Unreleased
 
+## 0.14.0 — 2026-12-03
+
+- WB-007: Native saved multiplayer servers support credential-free names, selection, direct Join, Rename, removal, on-demand desktop status checks, and explicit offline results. Tested through real two-client Electron interactions.
+- WB-006: Woven beds can be crafted and assigned as individual Survival respawn checkpoints, including authoritative multiplayer persistence, safe camp fallback, and two-client graphical defeat/respawn tests.
+- WB-002: Added optional actual packaged-client acceptance for local save/restart, inventory and crop state, food consumption, reversible backup restore/undo and world isolation.
+- Release reliability: fixed official Node runtime packaging on Windows; refreshed dependency security and added resilient network retries without weakening checksum verification.
+- Tests: 120 automated checks, Linux native Electron acceptance, and local macOS ARM64 packaged binary QA for WB-002/WB-006; Windows/Linux packaged GUI manual validation remains open.
+
 - WB-003: Keep the authenticated server session alive until the logout save succeeds; failed disk writes can be retried without losing the player's access. Add a temporary-directory HTTP failure/recovery test.
 
 - Fix the welcome screen displaying 0.13.0 when the published package is 0.13.1; require displayed and manifest versions to match in CI before future releases.
