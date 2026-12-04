@@ -4,17 +4,24 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
-import {mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises';
+import {access,mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises';
 import {createServer} from 'node:net';
 import {tmpdir} from 'node:os';
-import {join,resolve} from 'node:path';
+import {constants as fsConstants} from 'node:fs';
+import {isAbsolute,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root=fileURLToPath(new URL('..',import.meta.url));
 const output=resolve(process.env.WILDBLOCKS_QA_OUTPUT||join(root,'build','qa-native-wb002'));
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
-const electron=createRequire(import.meta.url)('electron');
+const packagedExecutable=process.env.WILDBLOCKS_QA_PACKAGED_EXECUTABLE;
+const electron=packagedExecutable||createRequire(import.meta.url)('electron');
 if(typeof electron!=='string')throw Error('Install Electron using npm ci before native QA.');
+if(packagedExecutable){
+ if(!isAbsolute(packagedExecutable))throw Error('Packaged client executable must use an absolute path.');
+ await access(packagedExecutable,fsConstants.X_OK);
+ console.log('WB-002 testing a packaged client executable using disposable profile:',packagedExecutable);
+}
 if(!globalThis.WebSocket)throw Error('Node 24 or newer is required.');
 const profile=await mkdtemp(join(tmpdir(),'wildblocks-wb002-native-'));
 await mkdir(output,{recursive:true});
@@ -31,7 +38,8 @@ function launch(){
  const runnerFlags=process.env.WILDBLOCKS_QA_NO_SANDBOX==='1'?['--no-sandbox']:[];
  if(process.env.WILDBLOCKS_QA_SOFTWARE_GL==='1')runnerFlags.push(
   '--enable-unsafe-swiftshader','--use-angle=swiftshader','--ignore-gpu-blocklist');
- child=spawn(electron,[...runnerFlags,'--user-data-dir='+profile,'--remote-debugging-port='+port,root],{
+ child=spawn(electron,[...runnerFlags,'--user-data-dir='+profile,'--remote-debugging-port='+port,
+  ...(packagedExecutable?[]:[root])],{
   cwd:root,stdio:['ignore','ignore','pipe']
  });
  child.stderr.on('data',chunk=>process.stderr.write(String(chunk).slice(0,500)));
@@ -136,7 +144,8 @@ try {
  await evaluate('location.reload();return true;');
  await delay(350);
  const initial=await enter();
- assert.equal(initial.seed,'wb002-native-play');
+ assert.equal(initial.seed,'wb002-native-play',
+  'Client did not load the disposable WB-002 fixture; a published older package may predate this QA contract.');
  assert.equal(initial.inventory[30],1);
  near(initial.hunger,14,'initial hunger');
  assert.equal(initial.crops.length,1);

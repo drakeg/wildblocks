@@ -4,7 +4,7 @@ The authoritative details and acceptance status remain in [tasks/todo.md](tasks/
 
 | Priority | Story | Current position | Next acceptance work |
 | --- | --- | --- | --- |
-| P0 | WB-002 | Native QA incomplete | Inventory, crops, exact-state restart, screenshot evidence in disposable world |
+| P0 | WB-002 | Native QA incomplete | Source-mode graphical QA passed; use new isolated packaged-executable mode for actual downloaded macOS/Windows/Linux acceptance |
 | P0 | CI/release health | Latest main requires continued monitoring | Diagnose failures and verify recovery; keep all packaging targets enabled |
 | P1 | WB-006 | Implemented; product acceptance incomplete | Native bed rendering and full multiplayer client-to-client demonstration |
 | P1 | WB-005 | Dependency automation investigation | Verify a fresh updater run, not just a clean npm audit |

@@ -86,3 +86,19 @@ In the Multiplayer menu, each saved address has **Rename**, **Join**, **Check** 
 ### WB-007 offline saved-server test
 
 The opt-in disposable two-client native Electron QA now checks a saved address with no active listener using the real desktop status IPC, verifies an explicit offline status, removes the offline entry, then verifies the real online server and joins. A dynamically allocated unused port replaces the previous fixed-port fixture. Screenshot artifacts include `00-*-offline-server.png`; this remains automated Linux graphical evidence, not a downloaded-client manual pass.
+
+## Optional WB-002 packaged desktop acceptance (maintainers)
+
+To run the complete native WB-002 save/restart, movement, food and backup/undo scenario against **an extracted client package**, install the repository's dependencies with `npm ci` on a desktop with Node 24+, then set `WILDBLOCKS_QA_PACKAGED_EXECUTABLE` to the **absolute executable path** before invoking `npm run qa:native:wb002`:
+
+- macOS: `WILDBLOCKS_QA_PACKAGED_EXECUTABLE="/path/to/Wildblocks.app/Contents/MacOS/Wildblocks" npm run qa:native:wb002`
+- Linux: `WILDBLOCKS_QA_PACKAGED_EXECUTABLE="/path/to/Wildblocks" npm run qa:native:wb002`
+- Windows PowerShell: `$env:WILDBLOCKS_QA_PACKAGED_EXECUTABLE="C:\path\to\Wildblocks.exe"; npm run qa:native:wb002`
+
+The runner validates that the executable exists, starts the **packaged client directly** (without passing the repository root as an Electron app argument), and uses a fresh temporary user-data directory. All source-mode state/restart assertions and screenshots remain active; it never opens the human user's default game profile. Run downloaded-package verification on the intended actual OS/architecture, record source/release hash and the screenshot/result evidence. CI's source-based Linux Xvfb acceptance is **not** equivalent to this optional packaged-client check, and this feature does not claim a manual release acceptance pass.
+
+### WB-002 local macOS ARM64 packaged client acceptance
+
+**Verified on connected Apple Silicon Mac, Dec 3, 2026:** built the client from main `950d150` using `npm run package:release`, then ran `qa:native:wb002` with `WILDBLOCKS_QA_PACKAGED_EXECUTABLE` pointing to the generated `Wildblocks.app/Contents/MacOS/Wildblocks` and output isolated screenshots to `build/qa-packaged-wb002-macos-arm64`. The full movement, save/quit/relaunch, food, restore/undo, and second-world assertions passed. No existing user saves were accessed. This is verification of a **locally built v0.13.1-versioned package**, not the original published asset or a notarized download.
+
+**Published release limitation:** A separately downloaded published `v0.13.1` macOS ARM64 archive launched but failed the current disposable-fixture assertion (world seed `wander-01` instead of `wb002-native-play`), because that older release does not satisfy the newer QA fixture contract. The published archive has **not** passed the full current native acceptance and must not be marked verified. Preserve the original released binaries; evaluate a future versioned release with a matching test suite.
