@@ -1,4 +1,5 @@
 import { WorldLibrary } from "./world-library.js";
+import { mobileKey, mobileLook } from "./mobile-input.js";
 import { zoneAt } from "./zones.js";
 import { normalizeServerAddress, readSavedServers, saveServer, removeServer } from "./saved-servers.js";
 import { FOOD, MAX_HUNGER, CROP_SECONDS, eatFood, vitalsSnapshot } from "./food.js";
@@ -561,21 +562,25 @@ function enterFallback() {
   fallback = true;
   active = true;
   syncUI();
+  refreshMobileControls();
   $("hint").textContent =
     "WASD · move   Arrows · look   Space · jump   Hold click / E · mine   Right click · build   C · inventory/craft   F · attack   R · farm/use   Q · eat selected food";
   toast("Arrow keys look around when mouse capture is unavailable.");
 }
 function pause() {
+  releaseMobileInputs();
   fallback = false;
   active = false;
   if (document.pointerLockElement) document.exitPointerLock();
   syncUI();
+  refreshMobileControls();
 }
 function syncLock() {
   if (document.pointerLockElement === $("view")) {
     fallback = false;
     active = true;
     syncUI();
+    refreshMobileControls();
   } else if (!fallback) {
     active = false;
     syncUI();
@@ -586,6 +591,7 @@ $("play").onclick = () => {
   sessionStarted = true;
   document.body.classList.remove("welcome");
   $("welcome").hidden = true;
+  if (matchMedia('(pointer: coarse)').matches) {enterFallback();return;}
   try {
     const p = $("view").requestPointerLock();
     p?.catch(enterFallback);
@@ -593,6 +599,54 @@ $("play").onclick = () => {
     enterFallback();
   }
 };
+// Mobile controls reuse the exact gameplay keyboard and mouse handlers, so
+// multiplayer remains validated by the existing authoritative server actions.
+const mobileControls=$("mobile-controls");
+const coarsePointer=matchMedia('(pointer: coarse)');
+function refreshMobileControls(){mobileControls.hidden=!coarsePointer.matches||!active;}
+coarsePointer.addEventListener?.('change',refreshMobileControls);
+const syntheticKey=(code,type)=>dispatchEvent(new KeyboardEvent(type,{code,bubbles:true}));
+function releaseMobileInputs(){
+ for(const code of ['KeyW','KeyA','KeyS','KeyD','Space'])syntheticKey(code,'keyup');
+ $("view").dispatchEvent(new MouseEvent('mouseup',{button:0,bubbles:true}));
+}
+for(const button of mobileControls.querySelectorAll('[data-mobile-action]')){
+ const action=button.dataset.mobileAction;
+ let pressed=false;
+ const stop=()=>{
+  if(!pressed)return;pressed=false;
+  if(mobileKey(action))syntheticKey(mobileKey(action),'keyup');
+  if(action==='mine')$("view").dispatchEvent(new MouseEvent('mouseup',{button:0,bubbles:true}));
+ };
+ button.addEventListener('pointerdown',event=>{
+  if(!active)return;
+  event.preventDefault();button.setPointerCapture(event.pointerId);
+  if(pressed)return;pressed=true;
+  if(mobileKey(action))syntheticKey(mobileKey(action),'keydown');
+  else if(action==='mine')$("view").dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}));
+  else if(action==='build')interact(2);
+  else if(action==='pause')pause();
+  if(!['mine','forward','back','left','right','jump'].includes(action))stop();
+ });
+ button.addEventListener('pointerup',stop);
+ button.addEventListener('pointercancel',stop);
+ button.addEventListener('lostpointercapture',stop);
+}
+let mobileLookPointer=null;
+$("view").addEventListener('pointerdown',e=>{
+ if(!coarsePointer.matches||!active||mobileLookPointer)return;
+ mobileLookPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+ $("view").setPointerCapture(e.pointerId);
+});
+$("view").addEventListener('pointermove',e=>{
+ if(!active||!mobileLookPointer||e.pointerId!==mobileLookPointer.id)return;
+ const next=mobileLook(yaw,pitch,e.clientX-mobileLookPointer.x,e.clientY-mobileLookPointer.y,Number($("sensitivity").value));
+ yaw=next.yaw;pitch=next.pitch;
+ mobileLookPointer.x=e.clientX;mobileLookPointer.y=e.clientY;
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])$("view").addEventListener(type,e=>{
+ if(mobileLookPointer?.id===e.pointerId)mobileLookPointer=null;
+});
 document.addEventListener("pointerlockchange", syncLock);
 document.addEventListener("pointerlockerror", enterFallback);
 document.addEventListener("mousemove", (e) => {

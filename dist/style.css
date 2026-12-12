@@ -891,3 +891,21 @@ body.welcome #survival-hud { display:none; }
 .saved-server-status[data-state="online"] { color: #225e37; font-weight: 700; }
 .saved-server-status[data-state="unreachable"], .saved-server-status[data-state="invalid"] { color: #853d30; }
 .saved-server-check { flex: none; }
+
+/* WB-016: touch controls only for coarse-pointer devices during active play. */
+#mobile-controls[hidden]{display:none!important}
+#mobile-controls{display:none}
+@media(pointer:coarse){
+ #mobile-controls:not([hidden]){display:flex;position:fixed;inset:auto 8px max(10px,env(safe-area-inset-bottom)) 8px;z-index:4;justify-content:space-between;align-items:end;gap:12px;pointer-events:none}
+ #mobile-controls button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;min-width:49px;min-height:49px;padding:8px;border-radius:12px;border:1px solid #d5e7d1;background:#1d4639e8;color:white;font:600 13px system-ui}
+ #mobile-controls button:active{background:#427a58}
+ #mobile-dpad{display:grid;grid-template-columns:repeat(3,49px);grid-template-rows:repeat(3,49px);gap:3px}
+ #mobile-dpad [data-mobile-action=forward]{grid-column:2;grid-row:1}
+ #mobile-dpad [data-mobile-action=left]{grid-column:1;grid-row:2}
+ #mobile-dpad [data-mobile-action=back]{grid-column:2;grid-row:3}
+ #mobile-dpad [data-mobile-action=right]{grid-column:3;grid-row:2}
+ #mobile-actions{display:grid;grid-template-columns:repeat(2,minmax(52px,auto));gap:5px;max-width:46vw}
+ #mobile-actions button{font-size:11px;min-height:44px;min-width:52px;padding:4px}
+ #hotbar{bottom:178px;max-width:70vw}
+ #view{touch-action:none}
+}
