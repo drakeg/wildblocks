@@ -127,3 +127,7 @@ The first gameplay slice introduces `dist/zones.js` as a deterministic, read-onl
 ## Sprint 6 — WB-011 durable region persistence prerequisite (Dec 4, 2026)
 
 Start with isolated region snapshots in `server/region-store.mjs`. Strong ID validation and atomic, fsynced writes protect against path traversal and partial replacement; stored worlds revalidate through the existing World.restore routine. Region data is separate from `server.json`, which remains untouched and authoritative for all current players. Unit tests demonstrate two independent persistent regions, reload, invalid-ID rejection, corruption detection and preservation of the old server file. This **does not yet expose travel**; subsequent Sprint 6 slices must build server-authorized transitions and one playable new region. See tasks/sprints/06.md for acceptance.
+
+## Sprint 7 — WB-016 mobile input MVP (Dec 12, 2026)
+
+**Goal:** Allow mobile browser play without needing hardware keyboard/mouse, preserving desktop keyboard/pointer behavior and all current saves/network API. First slice: D-pad move, drag-to-look, jump, mine, build, use, attack, eat, inventory, and pause, available on coarse-pointer active-play devices; buttons use existing gameplay key/mouse actions. Unit-test deterministic look math and action mapping; run full existing native desktop QA and seven-job CI. Android APK/PWA manifests and iOS/TestFlight are follow-up stories, not acceptance claims for this first slice. Review actual Android touch and responsive layout before treating mobile gameplay as production-ready.

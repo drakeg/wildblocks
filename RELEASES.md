@@ -125,3 +125,7 @@ New worlds and legacy saves may display deterministic town-center, settlement-ou
 ### WB-011 region persistence foundation (post-v0.14.0, unreleased development)
 
 `RegionStore` can independently validate, save and reload region World snapshots under a dedicated `regions/` folder using atomic temporary writes (0600 Unix file permissions; Windows follows its folder ACLs). Legacy `server.json` and all current accounts/saves are untouched. There is no player travel, region streaming, new city, dungeon, or raid in this first prerequisite; do not advertise them as shipped until actual in-game integration passes native and server integration acceptance.
+
+### WB-016 touchscreen input (under development, **not** v0.14.0 download content)
+
+Coarse-pointer gameplay receives a directional pad, mobile action buttons and touchscreen swipe-to-look without changing world snapshots, the hosted server API, or desktop input. No APK, AAB, IPA or verified mobile device build exists from this slice. Mobile play and accessibility acceptance remain pending Android/iOS tests.
