@@ -7,7 +7,9 @@ import {fileURLToPath} from 'node:url';
 
 const root=resolve(fileURLToPath(new URL('..',import.meta.url)));
 const installed=JSON.parse(readFileSync(join(root,'node_modules/plist/package.json'),'utf8'));
-if(installed.version!=='5.0.1')throw Error('Unexpected plist version; review packaging compatibility before updating.');
+const wanted=JSON.parse(readFileSync(join(root,'package.json'),'utf8')).overrides?.plist;
+if(!/^5\.\d+\.\d+$/.test(installed.version) || installed.version!==wanted)
+ throw Error('Unexpected plist major or installed/override mismatch; review packaging compatibility before updating.');
 const folders=['@electron/packager/dist','@electron/osx-sign/dist','@electron/universal/dist'];
 let patches=0;
 for(const folder of folders){

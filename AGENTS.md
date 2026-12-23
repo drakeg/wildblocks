@@ -39,5 +39,8 @@ These instructions apply only to `drakeg/wildblocks`. Use [Mad Mallard repositor
 - `capacitor.config.json` and `android/` define the native debug wrapper; `dist/` remains the sole web gameplay source and is copied by `npm run mobile:sync`. Do not hand-edit generated `android/app/src/main/assets/public` files.
 - Android CI is a required eighth check before trusted PR auto-merge. Never skip Android for a green desktop-only matrix. Debug APK is an expiring CI artifact, not a signed Play Store release.
 - Keep signing keys, SDK `local.properties`, API credentials and player data out of git. No app-store publication or paid services without explicit authorization.
-- `plist` override pins security-fixed 5.0.1 across Electron/Capacitor tooling; test desktop packaging and Capacitor sync on every lockfile update. Run `npm audit --audit-level=high`.
+- `plist` override pins security-fixed plist 5.x across Electron/Capacitor tooling; test desktop packaging and Capacitor sync on every lockfile update. Run `npm audit --audit-level=high`.
 - Include Capacitor Android badge when verified dependencies and the Android native project exist. Maintain badges with `node scripts/badges.mjs --write`; do not badge iOS until an actual iOS project exists.
+
+## macOS cross-architecture CI fallback
+- GitHub macos-26 ARM64 runner jobs sometimes never receive a machine and are canceled after 15 minutes. CI may cross-package ARM64 client and server from macos-26-intel using `WILDBLOCKS_PACKAGE_ARCH=arm64`, only on macOS. The packager verifies the bundled ARM64 runtime architecture and official SHA256; a host-Node bundled-source smoke cannot substitute for real ARM64 execution. Maintain native/packaged ARM64 regression tests on available hardware separately. Never mislabel an x64 binary ARM64.
