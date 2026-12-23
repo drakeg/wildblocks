@@ -37,10 +37,18 @@ These instructions apply only to `drakeg/wildblocks`. Use [Mad Mallard repositor
 
 ## Android debug builds (WB-016)
 - `capacitor.config.json` and `android/` define the native debug wrapper; `dist/` remains the sole web gameplay source and is copied by `npm run mobile:sync`. Do not hand-edit generated `android/app/src/main/assets/public` files.
-- Android CI is a required eighth check before trusted PR auto-merge. Never skip Android for a green desktop-only matrix. Debug APK is an expiring CI artifact, not a signed Play Store release.
+- Android and iOS Simulator CI are required eighth and ninth checks before trusted PR auto-merge. Never skip Android for a green desktop-only matrix. Debug APK is an expiring CI artifact, not a signed Play Store release.
 - Keep signing keys, SDK `local.properties`, API credentials and player data out of git. No app-store publication or paid services without explicit authorization.
 - `plist` override pins security-fixed plist 5.x across Electron/Capacitor tooling; test desktop packaging and Capacitor sync on every lockfile update. Run `npm audit --audit-level=high`.
-- Include Capacitor Android badge when verified dependencies and the Android native project exist. Maintain badges with `node scripts/badges.mjs --write`; do not badge iOS until an actual iOS project exists.
+- Include Capacitor Android badge when verified dependencies and the Android native project exist. Maintain badges with `node scripts/badges.mjs --write`; use iOS badge only when Capacitor native iOS project and installed dependency exist.
 
 ## macOS cross-architecture CI fallback
 - GitHub macos-26 ARM64 runner jobs sometimes never receive a machine and are canceled after 15 minutes. CI may cross-package ARM64 client and server from macos-26-intel using `WILDBLOCKS_PACKAGE_ARCH=arm64`, only on macOS. The packager verifies the bundled ARM64 runtime architecture and official SHA256; a host-Node bundled-source smoke cannot substitute for real ARM64 execution. Maintain native/packaged ARM64 regression tests on available hardware separately. Never mislabel an x64 binary ARM64.
+
+- `plist` override pins security-fixed plist 5.x across Electron/Capacitor tooling; test desktop packaging and Capacitor sync on every lockfile update. Run `npm audit --audit-level=high`.
+- Include Capacitor Android badge when verified dependencies and the Android native project exist. Maintain badges with `node scripts/badges.mjs --write`; use the iOS badge only while the verified SwiftPM Xcode project and pinned Capacitor iOS dependency remain present.
+
+## iOS Simulator test build (WB-016)
+- The Capacitor 8 SwiftPM project in `ios/` targets the same tracked `dist/` source. Run `npm run mobile:sync:ios` after every web asset change; do not edit or commit copied `ios/App/App/public` assets.
+- The ninth mandatory CI job builds an unsigned iOS Simulator `.app` with Xcode 26+; do not add signing credentials, paid Apple services or App Store/TestFlight publishing without explicit approval.
+- Never commit certificates, provisioning profiles, Apple IDs, credentials, installed simulators or personal app data. An iOS Simulator compile without device runtime does not demonstrate working iPhone gameplay.
