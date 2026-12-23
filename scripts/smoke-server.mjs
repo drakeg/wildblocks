@@ -6,14 +6,14 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import assert from 'node:assert/strict';
 
-export async function smokeServer(folder) {
+export async function smokeServer(folder,{runtime:overrideRuntime}={}) {
   const data = await mkdtemp(join(tmpdir(),'wildblocks-package-'));
   const reservation = createServer();
   reservation.listen(0,'127.0.0.1');
   await once(reservation,'listening');
   const port = reservation.address().port;
   await new Promise(resolve=>reservation.close(resolve));
-  const runtime = join(folder,'runtime',process.platform==='win32'?'node.exe':'bin/node');
+  const runtime = overrideRuntime || join(folder,'runtime',process.platform==='win32'?'node.exe':'bin/node');
   const child = spawn(runtime,[join(folder,'server/entry.cjs'),'--data',data,'--host','127.0.0.1','--port',String(port),'--mode','creative'],{stdio:['pipe','pipe','pipe']});
   const exited = once(child,'exit');
   let errors='', output='';

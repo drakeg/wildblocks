@@ -1,4 +1,5 @@
-// Build on the target OS/architecture; CI provides native runners for every package.
+// Normally build on target OS/arch; Intel macOS CI may cross-package ARM64
+// when hosted Apple Silicon runner capacity is unavailable.
 import { cp, mkdir, readFile, writeFile, rm, chmod } from 'node:fs/promises';
 import { resolve, dirname, basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,12 @@ import { smokeServer } from './smoke-server.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
-const platform = process.platform, arch = process.arch;
+const platform = process.platform;
+const requestedArch = process.env.WILDBLOCKS_PACKAGE_ARCH;
+if (requestedArch && (platform !== 'darwin' || !['arm64','x64'].includes(requestedArch)))
+  throw Error('Explicit release architecture override is supported only for macOS ARM64/x64.');
+const arch = requestedArch || process.arch;
+const crossPackage = arch !== process.arch;
 const osName = {darwin:'macos',win32:'windows',linux:'linux'}[platform];
 if (!osName || !['x64','arm64'].includes(arch)) throw Error('Unsupported release platform.');
 if (!/^\d+\.\d+\.\d+$/.test(pkg.version)) throw Error('Expected a stable semver package version.');
@@ -102,6 +108,14 @@ await cp(join(root,'RELEASES.md'),join(serverFolder,'DOWNLOADS.md'));
 const serverAsset = join(assets,`${basename(serverFolder)}${extension}`);
 archive(serverFolder,serverAsset);
 
-// Exercise the exact bundled server runtime and files, rather than the build host's Node.
-await smokeServer(serverFolder);
+// A cross-built ARM64 executable cannot run on an Intel Mac. Verify its CPU
+// architecture and checksum first; smoke the same packaged source with the
+// host Node instead. Native architecture runtimes remain smoke-tested directly.
+if (crossPackage) {
+  const info = execFileSync('file',['-b',join(serverFolder,'runtime',binary)],{encoding:'utf8'});
+  const expected = arch === 'arm64' ? 'arm64' : 'x86_64';
+  if (!info.includes(expected)) throw Error(`Bundled runtime architecture mismatch: ${info}`);
+  console.log(`Cross-architecture ${target} binary verified; server workflow tested using host Node (not cross-runtime execution).`);
+}
+await smokeServer(serverFolder,{runtime:crossPackage ? process.execPath : undefined});
 console.log(`Release packages: ${clientAsset}\n${serverAsset}`);

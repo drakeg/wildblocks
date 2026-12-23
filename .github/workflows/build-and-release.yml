@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: macos-arm64, runner: macos-26 }
+          - { target: macos-arm64, runner: macos-26-intel }
           - { target: macos-x64, runner: macos-26-intel }
           - { target: windows-x64, runner: windows-2025 }
           - { target: linux-x64, runner: ubuntu-24.04 }
@@ -78,6 +78,8 @@ jobs:
       - name: Audit locked dependencies
         run: npm audit --audit-level=high
       - name: Package client and standalone server
+        env:
+          WILDBLOCKS_PACKAGE_ARCH: ${{ matrix.target == 'macos-arm64' && 'arm64' || '' }}
         shell: bash
         run: |
           # Electron's upstream release CDN can temporarily return 618/5xx.
