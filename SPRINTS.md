@@ -147,3 +147,12 @@ Start with isolated region snapshots in `server/region-store.mjs`. Strong ID val
 **Dependency consolidation (Dec 22):** Combined compatible patch/minor maintenance from Renovate #89 (Gradle 8.14.9), #90 (Android Gradle Plugin 8.13.2), #91 (plist 5.2.2 plus ESM packaging compatibility), and #92 (AndroidX AppCompat 1.8.0) into #91 to avoid four duplicate full cross-platform CI workflows. Merge only after package, Android APK, native graphical and server CI pass. Preserve signed release policy and iOS simulator PR #88 separately.
 
 **Runner queue recovery (Dec 22):** GitHub canceled macos-26 Apple Silicon jobs without assigning a runner after 15 minutes; macos-26-intel runs passed. Cross-package macOS ARM64 on the available Intel hosted image with an explicit, validated architecture override. Verify official ARM64 Node download SHA and Mach-O architecture via `file`; test the bundled server source on host Node with explicit cross-run disclaimer. Native macOS ARM64 test remains separate; do not report the ARM64 runtime executed on Intel. Preserve all required CI gates.
+
+## Sprint 9 — WB-016 iOS Simulator build (Dec 22, 2026)
+
+**Goal:** Add a reproducible iOS/iPadOS project using Capacitor 8 and Swift Package Manager, sharing Wildblocks source and worlds without changes to server protocol. Build an unsigned iOS Simulator `.app` in CI. The local Xcode 27.3 generic iOS Simulator compilation succeeded without signing, but no simulator runtime/device was installed; physical gameplay, save/export, remote multiplayer and TestFlight remain untested. A macos-26 runner queued then was canceled after 15 minutes without assignment; move this job to available macos-26-intel.
+
+**Dependency consolidation (Dec 22):** PR #91 merged Gradle, Android Gradle Plugin, plist and AndroidX updates; iOS is rebased onto that tested `main` without repeating version changes.
+
+**Runner queue recovery (Dec 22):** The macos-26 Apple Silicon runner failed to receive a machine after 15 minutes. Cross-package macOS ARM64 from macos-26-intel with explicit validated architecture override, SHA256-verified native ARM64 runtime and Mach-O architecture inspection. Smoke bundled files using host Node with a clear cross-execution limitation, preserve real ARM64 acceptance.
+

@@ -137,3 +137,7 @@ The Capacitor Android native project uses the existing tracked `dist/` browser g
 **Security note:** Android uses the platform's normal HTTPS restrictions; cleartext HTTP is not enabled in the Android manifest. A standalone mobile app cannot join arbitrary HTTP-only LAN multiplayer servers without deliberate secure connectivity/CORS work. This PR does not relax cross-origin or TLS restrictions. Local world data remains inside the WebView app sandbox; uninstalling may remove it. Explicit real-device export/import testing remains a prerequisite to production release.
 
 **Pending WB-016 toolchain upkeep:** Gradle 8.14.9, Android Gradle Plugin 8.13.2, AndroidX AppCompat 1.8.0 and secure plist 5.2.2 are grouped into a dependency PR; this does not modify existing published 0.14.0 assets and is not a new app-store release.
+
+### WB-016 iOS Simulator development build (post-v0.14.0, not a public iOS release)
+
+The Capacitor 8 SwiftPM native iOS project mirrors the `dist/` gameplay bundle and uses the same bundle ID as the Android debug package. Xcode 27.3 on an authorized Mac successfully built the unsigned generic iOS Simulator target (no account or paid signing). The CI simulator build will upload an `.app` ZIP if successful; this cannot be installed on a physical iPhone and is not an IPA, App Store, or TestFlight release. Device tests, sandbox save/export, touch UX, and HTTPS/CORS multiplayer checks remain pending. Existing desktop v0.14.0 downloads are unaffected.

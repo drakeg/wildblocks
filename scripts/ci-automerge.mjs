@@ -38,7 +38,8 @@ export const REQUIRED_PR_JOBS = [
   'Test and package (linux-arm64)',
   'Portable server source package',
   'Docker Compose dedicated-server smoke',
-  'Android debug APK (unsigned test package)'
+  'Android debug APK (unsigned test package)',
+  'iOS Simulator unsigned test build'
 ];
 export function completeJobMatrix(jobs) {
   if (!Array.isArray(jobs)) return false;

@@ -37,10 +37,14 @@ These instructions apply only to `drakeg/wildblocks`. Use [Mad Mallard repositor
 
 ## Android debug builds (WB-016)
 - `capacitor.config.json` and `android/` define the native debug wrapper; `dist/` remains the sole web gameplay source and is copied by `npm run mobile:sync`. Do not hand-edit generated `android/app/src/main/assets/public` files.
-- Android CI is a required eighth check before trusted PR auto-merge. Never skip Android for a green desktop-only matrix. Debug APK is an expiring CI artifact, not a signed Play Store release.
+- Android and iOS Simulator CI are required eighth and ninth checks before trusted PR auto-merge. Never skip Android for a green desktop-only matrix. Debug APK is an expiring CI artifact, not a signed Play Store release.
 - Keep signing keys, SDK `local.properties`, API credentials and player data out of git. No app-store publication or paid services without explicit authorization.
-- `plist` override pins security-fixed plist 5.x across Electron/Capacitor tooling; test desktop packaging and Capacitor sync on every lockfile update. Run `npm audit --audit-level=high`.
-- Include Capacitor Android badge when verified dependencies and the Android native project exist. Maintain badges with `node scripts/badges.mjs --write`; do not badge iOS until an actual iOS project exists.
+- `plist` override pins secure plist 5.x; installed version must equal declared override. Run `npm audit --audit-level=high` and package smoke after updating.
+- Maintain Capacitor Android and iOS badges only while the native projects and dependencies exist; synchronize using `node scripts/badges.mjs --write`.
+
+## iOS Simulator test build (WB-016)
+- Capacitor 8 SwiftPM project uses tracked `dist/`. Run `npm run mobile:sync:ios` after web asset changes and never commit generated `ios/App/App/public` files.
+- CI uses macos-26-intel for an unsigned iOS Simulator `.app`. No signing credentials, paid services or app-store publication without authorization; compilation alone does not prove device play.
 
 ## macOS cross-architecture CI fallback
-- GitHub macos-26 ARM64 runner jobs sometimes never receive a machine and are canceled after 15 minutes. CI may cross-package ARM64 client and server from macos-26-intel using `WILDBLOCKS_PACKAGE_ARCH=arm64`, only on macOS. The packager verifies the bundled ARM64 runtime architecture and official SHA256; a host-Node bundled-source smoke cannot substitute for real ARM64 execution. Maintain native/packaged ARM64 regression tests on available hardware separately. Never mislabel an x64 binary ARM64.
+- To avoid unavailable hosted ARM64 runners, cross-package ARM64 from macos-26-intel with `WILDBLOCKS_PACKAGE_ARCH=arm64`. Verify bundled ARM64 Node SHA256 and Mach-O architecture. Host Node bundled-source smoke does not prove native ARM64 runtime execution; maintain real-device testing separately.
