@@ -15,6 +15,8 @@ test('WB-016 Android wrapper is rooted in the tracked web game and disables mixe
  assert.equal(pkg.devDependencies['@capacitor/cli'],pkg.dependencies['@capacitor/core']);
  assert.equal(pkg.overrides.plist,'5.0.1');
  assert.equal(pkg.scripts['mobile:sync'],'cap sync android');
+ assert.equal(pkg.scripts.postinstall,'node scripts/patch-plist-imports.mjs');
+ assert.match(contents('scripts/patch-plist-imports.mjs'),/import \* as plist from/);
  assert(existsSync(new URL('android/gradlew',root)));
  const manifest=contents('android/app/src/main/AndroidManifest.xml');
  assert.match(manifest,/android:allowBackup="false"/);

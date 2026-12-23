@@ -12,7 +12,8 @@
     "build:server": "node scripts/build-portable-server.mjs",
     "check": "node scripts/check.mjs",
     "package:release": "node scripts/package-release.mjs",
-    "mobile:sync": "cap sync android"
+    "mobile:sync": "cap sync android",
+    "postinstall": "node scripts/patch-plist-imports.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "8.7.2",
