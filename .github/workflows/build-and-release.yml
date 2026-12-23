@@ -22,8 +22,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: macos-arm64, runner: macos-15 }
-          - { target: macos-x64, runner: macos-15-intel }
+          - { target: macos-arm64, runner: macos-26 }
+          - { target: macos-x64, runner: macos-26-intel }
           - { target: windows-x64, runner: windows-2025 }
           - { target: linux-x64, runner: ubuntu-24.04 }
           - { target: linux-arm64, runner: ubuntu-24.04-arm }
@@ -157,6 +157,45 @@ jobs:
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Wildblocks $VERSION" --notes-file RELEASE-NOTES.md --draft
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+
+  android-debug:
+    name: Android debug APK (unsigned test package)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.15.1'
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v4
+      - name: Install Android platform SDK (API 36)
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Install dependencies and synchronize mobile web bundle
+        run: |
+          npm ci
+          npm run mobile:sync
+      - name: Verify tests, audit, native source and web package
+        run: |
+          npm run check
+          npm test
+          npm audit --audit-level=high
+      - name: Assemble disposable debug APK (no signing identity or publication)
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Upload Android debug APK for device acceptance
+        uses: actions/upload-artifact@v7
+        with:
+          name: wildblocks-android-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
 
   docker-smoke:
     name: Docker Compose dedicated-server smoke

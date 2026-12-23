@@ -34,3 +34,10 @@ These instructions apply only to `drakeg/wildblocks`. Use [Mad Mallard repositor
 - This is presently a sandbox game for players and small groups, not an evidenced SMB SaaS. Potential SMB value (private community/game servers, events, educational use) is a research hypothesis, not proven demand or revenue. Do not redirect gameplay development without customer evidence.
 - The release process is documented in `RELEASES.md`; use semantic versioning, real release notes and verified asset checksums. A passing PR does not mean published artifacts have been tested manually.
 - Before installing any tool or dependency, explain what it is and why; use the existing Node.js runtime and dependency lockfile when possible.
+
+## Android debug builds (WB-016)
+- `capacitor.config.json` and `android/` define the native debug wrapper; `dist/` remains the sole web gameplay source and is copied by `npm run mobile:sync`. Do not hand-edit generated `android/app/src/main/assets/public` files.
+- Android CI is a required eighth check before trusted PR auto-merge. Never skip Android for a green desktop-only matrix. Debug APK is an expiring CI artifact, not a signed Play Store release.
+- Keep signing keys, SDK `local.properties`, API credentials and player data out of git. No app-store publication or paid services without explicit authorization.
+- `plist` override pins security-fixed 5.0.1 across Electron/Capacitor tooling; test desktop packaging and Capacitor sync on every lockfile update. Run `npm audit --audit-level=high`.
+- Include Capacitor Android badge when verified dependencies and the Android native project exist. Maintain badges with `node scripts/badges.mjs --write`; do not badge iOS until an actual iOS project exists.

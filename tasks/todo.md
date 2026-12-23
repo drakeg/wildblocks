@@ -120,7 +120,7 @@ This request is committed as a **phased** product direction. Technical scope, de
 **Acceptance:** Clear original map UI, discoverability, readable waypoints and accessibility in desktop packaged clients.
 
 ### WB-016 — Shared mobile touch controls and Android/iOS delivery
-**Status:** In progress. First slice in Sprint 7; no mobile release yet.
+**Status:** In progress. Sprint 7 touchscreen controls merged in #81; Sprint 8 adds native Android CI debug APK, not a store release.
 **Outcome:** Play Wildblocks on Android and iOS with the same server, inventory, world persistence and progression as desktop.
 **Acceptance (first slice):** Movement and look via touch without requiring keyboard/mouse; pause and interactive actions; controls hidden from non-touch desktop and welcome screens; regression tests for mapping/camera behavior and existing gameplay. Native device testing required before stating ready for mobile users.
 **Subsequent slices:** Test browser/PWA on Android; Capacitor package APK and debug device test; responsive account/workshop/hotbar UX; performance and input reliability; iOS packaging and TestFlight when signing accounts are authorized. Do not add paid build services or publish app-store listings without permission.

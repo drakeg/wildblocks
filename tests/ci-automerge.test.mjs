@@ -47,7 +47,7 @@ test('refuses failed, incomplete, outdated, or unrelated checks',()=>{
 
 test('auto-merge requires every packaging and Docker job to complete successfully',()=>{
  const passed=REQUIRED_PR_JOBS.map(name=>({name,status:'completed',conclusion:'success'}));
- assert.equal(passed.length,7);
+ assert.equal(passed.length,8);
  assert.equal(completeJobMatrix(passed),true);
  assert.equal(completeJobMatrix(passed.slice(1)),false);
  assert.equal(completeJobMatrix([...passed.slice(0,1),{...passed[1],conclusion:'skipped'},...passed.slice(2)]),false);

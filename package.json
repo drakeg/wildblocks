@@ -11,9 +11,12 @@
     "build:mac": "electron-packager . Wildblocks --platform=darwin --arch=arm64 --out=../wildblocks-desktop --overwrite --ignore='^/(server-data|tests|.*\\.png|SPEC.md|README.md|ORIGINAL-GAMES.md|CHANGELOG.md|.*\\.command|.git)' && codesign --force --deep --sign - ../wildblocks-desktop/Wildblocks-darwin-arm64/Wildblocks.app",
     "build:server": "node scripts/build-portable-server.mjs",
     "check": "node scripts/check.mjs",
-    "package:release": "node scripts/package-release.mjs"
+    "package:release": "node scripts/package-release.mjs",
+    "mobile:sync": "cap sync android",
+    "postinstall": "node scripts/patch-plist-imports.mjs"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.7.2",
     "@electron/packager": "20.3.1",
     "electron": "45.8.2"
   },
@@ -26,5 +29,12 @@
     "type": "git",
     "url": "https://github.com/drakeg/wildblocks.git"
   },
-  "homepage": "https://github.com/drakeg/wildblocks"
+  "homepage": "https://github.com/drakeg/wildblocks",
+  "dependencies": {
+    "@capacitor/android": "8.7.2",
+    "@capacitor/core": "8.7.2"
+  },
+  "overrides": {
+    "plist": "5.0.1"
+  }
 }

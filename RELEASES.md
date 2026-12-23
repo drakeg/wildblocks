@@ -129,3 +129,9 @@ New worlds and legacy saves may display deterministic town-center, settlement-ou
 ### WB-016 touchscreen input (under development, **not** v0.14.0 download content)
 
 Coarse-pointer gameplay receives a directional pad, mobile action buttons and touchscreen swipe-to-look without changing world snapshots, the hosted server API, or desktop input. No APK, AAB, IPA or verified mobile device build exists from this slice. Mobile play and accessibility acceptance remain pending Android/iOS tests.
+
+### WB-016 Android debug package (post-v0.14.0 development; not a public release)
+
+The Capacitor Android native project uses the existing tracked `dist/` browser game, Android API 24+ and debug-only APK packaging. The native test artifact is built by the `Android debug APK (unsigned test package)` CI job using JDK 21 / Android SDK 36. The debug APK may carry the Android development debug signature, but is **not** signed for app-store distribution or published as a versioned release. Physical device touch gameplay, mobile persistence, secure multiplayer and Android performance remain unverified until executed. Store credentials never enter CI. Existing v0.14.0 release downloads must remain untouched.
+
+**Security note:** Android uses the platform's normal HTTPS restrictions; cleartext HTTP is not enabled in the Android manifest. A standalone mobile app cannot join arbitrary HTTP-only LAN multiplayer servers without deliberate secure connectivity/CORS work. This PR does not relax cross-origin or TLS restrictions. Local world data remains inside the WebView app sandbox; uninstalling may remove it. Explicit real-device export/import testing remains a prerequisite to production release.

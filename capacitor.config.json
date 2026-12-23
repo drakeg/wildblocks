@@ -1,0 +1,8 @@
+{
+  "appId": "com.madmallardsolutions.wildblocks",
+  "appName": "Wildblocks",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}
