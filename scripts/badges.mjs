@@ -19,6 +19,7 @@ const a=[
  staticBadge('JavaScript','F7DF1E','javascript','https://developer.mozilla.org/en-US/docs/Web/JavaScript'),
  `[![Electron](https://img.shields.io/badge/dynamic/json?url=${encodeURIComponent(`https://raw.githubusercontent.com/${repo}/main/package.json`)}&query=${encodeURIComponent('$.devDependencies.electron')}&label=Electron&color=47848F&logo=electron&logoColor=white)](https://www.electronjs.org/)`,
  staticBadge('Three.js','000000','threedotjs','https://threejs.org/'),
+ ...(pkg.dependencies?.['@capacitor/core'] && pkg.dependencies?.['@capacitor/android'] && existsSync(resolve(root,'android/app/build.gradle')) ? [staticBadge('Capacitor Android','119EFF','capacitor','https://capacitorjs.com/docs/android')] : []),
  staticBadge('Node.js','5FA04E','nodedotjs','https://nodejs.org/'),
  staticBadge('Self-hosted server','555555','serverfault',`https://github.com/${repo}/blob/main/SERVER.md`),
  ...(existsSync(resolve(root,'Dockerfile.server')) && existsSync(resolve(root,'compose.yml')) ? [

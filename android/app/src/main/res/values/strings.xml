@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Wildblocks</string>
+    <string name="title_activity_main">Wildblocks</string>
+    <string name="package_name">com.madmallardsolutions.wildblocks</string>
+    <string name="custom_url_scheme">com.madmallardsolutions.wildblocks</string>
+</resources>

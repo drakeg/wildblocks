@@ -37,7 +37,8 @@ export const REQUIRED_PR_JOBS = [
   'Test and package (linux-x64)',
   'Test and package (linux-arm64)',
   'Portable server source package',
-  'Docker Compose dedicated-server smoke'
+  'Docker Compose dedicated-server smoke',
+  'Android debug APK (unsigned test package)'
 ];
 export function completeJobMatrix(jobs) {
   if (!Array.isArray(jobs)) return false;
@@ -68,7 +69,7 @@ export function main() {
       console.log(`PR #${pr.number}: required packaging, audit, or Docker job missing/not green; no merge.`);
       continue;
     }
-    console.log(`PR #${pr.number}: all seven jobs green at ${pr.head.sha}; requesting protected merge.`);
+    console.log(`PR #${pr.number}: all required jobs green at ${pr.head.sha}; requesting protected merge.`);
     // GitHub enforces existing required checks/reviews/rulesets; no admin bypass.
     const result=gh(['-X','PUT',`repos/${repo}/pulls/${pr.number}/merge`,
       '-f','merge_method=merge','-f',`sha=${pr.head.sha}`]);
