@@ -37,6 +37,6 @@
     "@capacitor/ios": "8.7.2"
   },
   "overrides": {
-    "plist": "5.2.2"
+    "plist": "6.0.2"
   }
 }
