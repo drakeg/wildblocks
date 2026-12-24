@@ -494,10 +494,13 @@ export async function startServer({
       }
       if (req.method !== "GET" && req.method !== "HEAD")
         fail(405, "Method not allowed.");
-      const file = resolve(
-        root,
-        "." + decodeURIComponent(path === "/" ? "/index.html" : path),
-      );
+      let decodedPath;
+      try {
+        decodedPath = decodeURIComponent(path === "/" ? "/index.html" : path);
+      } catch {
+        fail(400, "Malformed request path.");
+      }
+      const file = resolve(root, "." + decodedPath);
       if (!file.startsWith(root + sep)) fail(404, "Not found.");
       const types = {
         ".html": "text/html",

@@ -181,6 +181,19 @@ test("server accounts, isolation, shared world, validation, logout and persisted
     await rm(dataDir, { recursive: true, force: true });
   }
 });
+test("malformed static-file percent-encoding returns 400, not 500", async () => {
+  const dataDir = await mkdtemp(join(tmpdir(), "wildblocks-badpath-"));
+  let service = await startServer({ dataDir, port: 0 });
+  try {
+    const response = await fetch(service.url + "/%E0%A4%A");
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, "Malformed request path.");
+  } finally {
+    await service.close();
+    await rm(dataDir, { recursive: true, force: true });
+  }
+});
+
 test("Creative servers expose the host game type and permit free advanced crafting", async () => {
   const dataDir = await mkdtemp(join(tmpdir(), "wildblocks-creative-"));
   let service = await startServer({ dataDir, port: 0, mode: "creative" });
