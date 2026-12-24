@@ -227,3 +227,31 @@ World slots and backups share this browser/app’s local storage capacity. They 
 ### Development process
 
 Wildblocks uses weekly sprints, a prioritized story backlog, explicit acceptance checks, and playable reviews. See the [delivery process](tasks/plan.md), [backlog](tasks/todo.md), and [Sprint 1](tasks/sprints/01.md). Sprint work runs during active development sessions; these documents do not schedule unattended work.
+
+---
+
+## What's Different from Minecraft?
+
+| Feature | Minecraft | Wildblocks |
+|---------|-----------|------------|
+| **Cost** | $10–$30 purchase + server fees | Free (self-hosted) |
+| **Accounts** | Mandatory Mojang/Microsoft | Optional; join servers directly |
+| **Hosting** | Paid dedicated or hosted services | Free self-hosting via Docker or Node |
+| **Platforms** | Java/Bedrock split | Single codebase → all platforms |
+| **Code** | Proprietary | Original implementation |
+
+---
+
+## Play It Now
+
+- [Demo Server] — Our community demo server: `https://your-demo.wildblocks.game`
+  - No account required, join with username and IP
+  - Perfect for trying out multiplayer features
+
+## Community & Feedback
+
+- **Discord:** Join our community: `discord.gg/wildblocks` (if applicable)
+- **GitHub Issues:** [Report bugs and request features](https://github.com/drakeg/wildblocks/issues)
+- **Roadmap:** See [FEATURES-WANTED.md](./tasks/todo.md) for public wishlist
+
+We're building this as an indie project with zero advertising budget. Every bug report, feature suggestion, or shout-out from a real player helps us reach the right audience. Thanks for playing!
