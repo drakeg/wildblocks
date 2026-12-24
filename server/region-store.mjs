@@ -7,8 +7,9 @@ import {World} from '../dist/world.js';
 // read, rewritten or migrated here. Actual zone travel remains a separate task.
 const REGION_ID=/^[a-z][a-z0-9-]{0,31}$/;
 const MAX_REGION_BYTES=8*1024*1024;
+export function isValidRegionId(id){return typeof id==='string'&&REGION_ID.test(id);}
 function validId(id){
- if(typeof id!=='string'||!REGION_ID.test(id))throw Error('Invalid region id.');
+ if(!isValidRegionId(id))throw Error('Invalid region id.');
  return id;
 }
 
