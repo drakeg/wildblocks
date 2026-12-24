@@ -21,7 +21,7 @@ For WB-001, WB-003 and WB-004 see the completed technical evidence in the author
 
 The MMO-like direction is now tracked in [WORLD_EXPANSION.md](WORLD_EXPANSION.md) and [tasks/todo.md](tasks/todo.md). Prioritize **WB-010 named town/outskirts/wilderness zones**, then **WB-011 durable connected regions**, **WB-012 progressively larger settlements/cities**, **WB-013 dungeons**, **WB-014 parties/raids**, and **WB-015 world navigation**. Gameplay milestones are independent, testable slices; the current 64×64 overworld is not already a multi-zone MMO. Do not overwrite legacy player builds, change game authority to client-side, or claim dungeons/raids shipped ahead of playable validation.
 
-**WB-011 implementation:** A safe, isolated per-region save module and tests are in progress; real in-game region travel, session authority and persistence after travel remain the next critical acceptance task. See tasks/sprints/06.md.
+**WB-011 implementation:** A safe, isolated per-region save module and a server-side travel authorization registry (`server/region-travel.mjs`, unit-tested) are in place; real in-game region travel, session wiring and persistence after travel remain the next critical acceptance task. See tasks/sprints/06.md.
 
 ## WB-016 — Mobile play and native packages (Dec 12, 2026)
 
