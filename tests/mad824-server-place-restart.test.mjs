@@ -10,13 +10,21 @@ import { startServer } from '../server/server.mjs';
 // directory, real HTTP requests through the production handler. It covers
 // register -> /api/place -> restart -> persisted edit, plus server-side rejection
 // of unauthenticated and cross-account place attempts.
+//
+// The server reads position, aim and bag from the signed-in session only; body
+// coordinates are ignored. The cross-account cases therefore prove refusal or
+// session-derived placement by checking the exact cells and inventories.
 
 const PASSWORD_A = 'mad824-player-a-pass';
 const PASSWORD_B = 'mad824-player-b-pass';
-const PLACED = { x: 32, y: 13, z: 31 }; // cell in front of the aimed block (south face)
-const TARGET = { x: 32, y: 13, z: 30 }; // solid block the player aims at
+const REFUSED = 'Cannot place that block here.';
+const PLACED = { x: 32, y: 13, z: 31 }; // PlayerA's placement (south face of TARGET)
+const WEST = { x: 31, y: 13, z: 30 }; // PlayerB's session-derived placement (west face of TARGET)
+const FORGED = { x: 30, y: 13, z: 31 }; // coordinates submitted in the body by PlayerB
+const TARGET = { x: 32, y: 13, z: 30 }; // solid block the players aim at
 const EARTH = 2; // placeable material id
 const SLATE = 3;
+const UP = { x: 0, y: 1, z: 0 };
 
 // Flatten a small pad around spawn so the aim/reach geometry is deterministic.
 function prepareWorld(world) {
@@ -26,8 +34,6 @@ function prepareWorld(world) {
   assert(world.set(TARGET.x, TARGET.y, TARGET.z, SLATE));
 }
 
-// Player A stands south of the target and looks at its centre.
-const POSITION_A = { x: 32.5, y: 13.05, z: 33.5 };
 function aimAt(position, target) {
   const dx = target.x + 0.5 - position.x;
   const dy = target.y + 0.5 - (position.y + 1.62);
@@ -35,7 +41,12 @@ function aimAt(position, target) {
   const n = Math.hypot(dx, dy, dz);
   return { x: dx / n, y: dy / n, z: dz / n };
 }
+// PlayerA stands south of the target and looks at its centre.
+const POSITION_A = { x: 32.5, y: 13.05, z: 33.5 };
 const DIRECTION_A = aimAt(POSITION_A, TARGET);
+// PlayerB stands west of the target, 3.5 blocks away (within PLACE_REACH = 5).
+const POSITION_B = { x: 28.5, y: 13.05, z: 30.5 };
+const DIRECTION_B = aimAt(POSITION_B, TARGET);
 
 test('registered player places via /api/place, edit survives restart, forged and cross-account placement is refused', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'wildblocks-mad824-'));
@@ -72,18 +83,24 @@ test('registered player places via /api/place, edit survives restart, forged and
     await service.close();
     service = null;
 
-    // Grant PlayerA a survival stack of Earth in the server's own account file.
-    // Survival inventory cannot be produced through the API inside a short test.
+    // Seed survival stacks, positions and a flattened pad in the server's own
+    // account file. Survival inventory cannot be produced through the API inside
+    // a short test.
     const savePath = join(dataDir, 'server.json');
     const saved = JSON.parse(await readFile(savePath, 'utf8'));
     const rowA = saved.users.find((u) => u.name === 'PlayerA');
+    const rowB = saved.users.find((u) => u.name === 'PlayerB');
     assert(rowA, 'PlayerA persisted at registration');
-    const inventory = Array(MATERIALS.length).fill(0);
-    inventory[EARTH] = 5;
-    rowA.inventory = inventory;
+    assert(rowB, 'PlayerB persisted at registration');
+    for (const row of [rowA, rowB]) {
+      const inventory = Array(MATERIALS.length).fill(0);
+      inventory[EARTH] = 5;
+      row.inventory = inventory;
+    }
     rowA.position = POSITION_A;
     rowA.direction = DIRECTION_A;
-    // Flatten the spawn pad in the persisted world before the server loads it.
+    rowB.position = POSITION_B;
+    rowB.direction = UP;
     const world = new World('mad824-session', 1);
     prepareWorld(world);
     saved.world = world.snapshot();
@@ -120,22 +137,34 @@ test('registered player places via /api/place, edit survives restart, forged and
     assert.equal(afterRestart.body.player.inventory[EARTH], 4, 'inventory decrement persisted across restart');
     cookieA = afterRestart.cookie;
 
-    // 5. Cross-account: PlayerB signs in and submits PlayerA's aim and a forged
-    // target. The server derives the target from PlayerB's own session and position.
+    // 5. Cross-account. PlayerB signs in with its own seeded stock (5 Earth).
     const loginB = await request('login', { data: { username: 'PlayerB', password: PASSWORD_B } });
     assert.equal(loginB.status, 200);
     cookieB = loginB.cookie;
-    const upward = { x: 0, y: 1, z: 0 };
-    const posB = loginB.body.player.position;
-    assert.equal((await request('input', { data: { position: posB, direction: upward, active: false }, cookie: cookieB })).status, 200);
-    const forgedCell = { x: 30, y: 13, z: 31 };
+    assert.equal(loginB.body.player.inventory[EARTH], 5, 'PlayerB has its own stock');
+
+    // 5a. Aim at air with stock: refused on aim, not on stock. Inventory unchanged.
+    assert.equal((await request('input', { data: { position: POSITION_B, direction: UP, active: false }, cookie: cookieB })).status, 200);
+    const airB = await request('place', { data: { id: EARTH }, cookie: cookieB });
+    assert.equal(airB.status, 409, JSON.stringify(airB.body));
+    assert.equal(airB.body.error, REFUSED, 'air aim is refused with the placement error');
+    assert.equal(service.world.get(WEST.x, WEST.y, WEST.z), 0, 'air aim does not edit the world');
+    const afterAir = await request('state', { cookie: cookieB });
+    assert.equal(afterAir.body.player.inventory[EARTH], 5, 'refused air aim leaves PlayerB stock unchanged');
+
+    // 5b. PlayerB aims at the target from its own position and session. The body
+    // carries PlayerA's position, PlayerA's aim and a forged cell. The server must
+    // place only at the cell derived from PlayerB's session (WEST), never at FORGED.
+    assert.equal((await request('input', { data: { position: POSITION_B, direction: DIRECTION_B, active: false }, cookie: cookieB })).status, 200);
     const cross = await request('place', {
-      data: { id: EARTH, ...forgedCell, position: POSITION_A, direction: DIRECTION_A },
+      data: { id: EARTH, ...FORGED, position: POSITION_A, direction: DIRECTION_A },
       cookie: cookieB,
     });
-    assert.equal(cross.status, 409, 'PlayerB cannot place using PlayerA aim or forged coordinates');
-    assert.equal(service.world.get(forgedCell.x, forgedCell.y, forgedCell.z), 0);
-    assert.equal(service.world.get(PLACED.x, PLACED.y, PLACED.z), EARTH);
+    assert.equal(cross.status, 200, JSON.stringify(cross.body));
+    assert.equal(cross.body.player.inventory[EARTH], 4, 'session-derived placement consumes PlayerB stock');
+    assert.equal(service.world.get(WEST.x, WEST.y, WEST.z), EARTH, 'block lands at the cell derived from PlayerB session');
+    assert.equal(service.world.get(FORGED.x, FORGED.y, FORGED.z), 0, 'forged body coordinates are ignored');
+    assert.equal(service.world.get(PLACED.x, PLACED.y, PLACED.z), EARTH, "PlayerA's placement is untouched");
     const stateA = await request('state', { cookie: cookieA });
     assert.equal(stateA.body.player.inventory[EARTH], 4, "PlayerA's inventory untouched by PlayerB");
   } finally {
