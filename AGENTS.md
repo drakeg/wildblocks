@@ -48,3 +48,6 @@ These instructions apply only to `drakeg/wildblocks`. Use [Mad Mallard repositor
 
 ## macOS cross-architecture CI fallback
 - To avoid unavailable hosted ARM64 runners, cross-package ARM64 from macos-26-intel with `WILDBLOCKS_PACKAGE_ARCH=arm64`. Verify bundled ARM64 Node SHA256 and Mach-O architecture. Host Node bundled-source smoke does not prove native ARM64 runtime execution; maintain real-device testing separately.
+
+## Major dependency compatibility gate
+Major Renovate proposals for plist, Capacitor, Gradle wrapper and Android Gradle Plugin are temporarily disabled due to independently verified native CI failures (documented in BACKLOG.md). This is a targeted deferment, not a dependency freeze: keep patch/minor/security update CI and audits active. Implement coordinated migrations with real Android/iOS/Electron packaging evidence before re-enabling proposals. Do not remove native CI gates to make major updates pass.
