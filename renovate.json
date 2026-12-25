@@ -1,19 +1,55 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
-  "labels": ["dependencies"],
-  "lockFileMaintenance": {"enabled": true},
+  "extends": [
+    "config:recommended"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "lockFileMaintenance": {
+    "enabled": true
+  },
   "packageRules": [
     {
       "description": "Breaking dependency upgrades must be reviewed instead of merged by the CI gate",
-      "matchUpdateTypes": ["major"],
-      "addLabels": ["requires-manual-review"]
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "addLabels": [
+        "requires-manual-review"
+      ]
     },
     {
       "description": "Electron and packager changes affect signed desktop artifacts and need separate review when breaking",
-      "matchPackageNames": ["electron", "@electron/packager"],
-      "matchUpdateTypes": ["major"],
-      "addLabels": ["requires-manual-review"]
+      "matchPackageNames": [
+        "electron",
+        "@electron/packager"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "addLabels": [
+        "requires-manual-review"
+      ]
+    },
+    {
+      "description": "Temporarily defer known-breaking major upgrades of release-critical native toolchains pending tracked compatibility migration; security/patch/minor upgrades remain enabled. See WB-016 major migration backlog.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "matchPackageNames": [
+        "plist",
+        "@capacitor/cli",
+        "@capacitor/core",
+        "@capacitor/android",
+        "@capacitor/ios",
+        "gradle",
+        "com.android.tools.build:gradle"
+      ],
+      "enabled": false,
+      "addLabels": [
+        "requires-manual-review"
+      ]
     }
   ]
 }
