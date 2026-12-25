@@ -46,7 +46,10 @@
         "gradle",
         "com.android.tools.build:gradle"
       ],
-      "enabled": false
+      "enabled": false,
+      "addLabels": [
+        "requires-manual-review"
+      ]
     }
   ]
 }
