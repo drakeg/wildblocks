@@ -40,3 +40,16 @@ The MMO-like direction is now tracked in [WORLD_EXPANSION.md](WORLD_EXPANSION.md
 - **Capacitor 9 (#99):** Android build fails resolving `cdvPluginPostBuildExtras` inside generated Cordova Gradle project, and iOS SwiftPM package requires iOS 16+ instead of current minimum 15. Plan regenerated native templates and a deliberate min-iOS compatibility decision, then prove actual Simulator/APK compile and gameplay smoke.
 
 **Acceptance:** coordinated major-migration PR(s) demonstrate `npm ci`, `npm test`, `npm run check`, audit with zero high vulnerabilities, desktop packages, Android APK, iOS Simulator app and Docker server smoke, with all required CI jobs green. Preserve existing mobile SDK safety/TLS requirements. Restore major Renovate proposals once migrations are compatible, document versions and tests in SPRINTS/RELEASES/AGENTS. Do not represent this deferral as completing major upgrades.
+
+## New advanced crafts and world atmosphere — December 26, 2026
+
+Player-requested roadmap, detailed acceptance in [tasks/todo.md](tasks/todo.md):
+
+| Priority | Story | Status | Immediate next playable work |
+| --- | --- | --- | --- |
+| P1 | WB-009 pressure plates/buttons/automation | Sprint 10 pure-model foundation in review | Craft/place a pressure plate and button; connect nearby door or lamp; safe multiplayer activation, restart and removal |
+| P1 | WB-019 weather | Sprint 10 pure-model foundation in review | Wire deterministic server/world weather to saved clock and original rain/snow/cloud visuals; verify native/mobile framerate |
+| P1 | WB-017 motorized vehicles | Planned, no gameplay yet | Refine craftable motor/axles/wheels/chassis, then one drivable buggy with server ownership and collision |
+| P2 | WB-018 fireworks | Planned, no gameplay yet | Craft visually distinct safe in-game cartridges and a launch tube; integrate triggerable shows and reduced-flash mode |
+
+**Release rule:** Model-only modules are not playable features. Do not claim a new crafting recipe, vehicle, launch effect or visible rain until integrated with the production game UI, world saves and multiplayer authority and tested in packaged builds. Existing CI/native toolchain health and player-save safety remain required gates. Avoid real-world firework chemistry instructions.
