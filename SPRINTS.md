@@ -176,3 +176,12 @@ Start with isolated region snapshots in `server/region-store.mjs`. Strong ID val
 4. Implement in-game-only fireworks visual effects and craftable launcher; automate launches using WB-009 with rate limits and reduced-flash support.
 
 **Definition of done:** Every user-facing story needs complete gameplay interaction and real workflow tests, not just model assertions. All nine platform CI gates must remain enabled and green, with native/device testing explicitly reported.
+
+## Sprint 10 continuation — first visible weather feedback (Dec 26, 2026)
+
+- Gameplay now computes deterministic weather from the active world's numeric seed and existing local/remote Survival clock. Conditions appear in the in-game survival HUD.
+- Weather conditions modify sky tint, sunlight/ambient intensity and fog visibility. Clear, cloudy, rainy, stormy and snowy conditions have distinct presets; no new storage fields or network messages were introduced.
+- Added automated tests for each weather presentation, bounded fog/light outputs and invalid inputs.
+- **Still outstanding:** actual rain/snow particles, weather audio, configurable local climate and multiplayer biome settings, configurable accessibility and device performance, native screenshots and manual play. Do not describe this as a completed weather system.
+- **Verification pending:** full Node tests/checks/audit and nine native GitHub CI gates.
+- Next weather slice should add capped precipitation particles with roof occlusion and reduced-effects settings, then safe climate control. Continue the previously scheduled trigger-to-door playable integration.
