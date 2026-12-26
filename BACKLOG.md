@@ -53,3 +53,5 @@ Player-requested roadmap, detailed acceptance in [tasks/todo.md](tasks/todo.md):
 | P2 | WB-018 fireworks | Planned, no gameplay yet | Craft visually distinct safe in-game cartridges and a launch tube; integrate triggerable shows and reduced-flash mode |
 
 **Release rule:** Model-only modules are not playable features. Do not claim a new crafting recipe, vehicle, launch effect or visible rain until integrated with the production game UI, world saves and multiplayer authority and tested in packaged builds. Existing CI/native toolchain health and player-save safety remain required gates. Avoid real-world firework chemistry instructions.
+
+**WB-019 visual continuation (Dec 26):** A follow-up PR connects weather simulation to live gameplay HUD, sky tint, ambient/sun brightness and fog. All five modeled conditions are distinguishable in the UI; rain/snow particle effects and native acceptance are still pending. Weather remains derived from the active world's seed and existing world clock (including the remote server clock) without changing save formats.
