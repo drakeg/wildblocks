@@ -47,3 +47,18 @@ test('WB-011 registry rejects malicious ids, dangling targets, self-links and ou
  ]),/Invalid travel point coordinates/);
  assert.throws(()=>createRegionTravelRegistry([]),/invalid/);
 });
+
+test('WB-011 registry cannot be modified through its exposed regions view',()=>{
+ const registry=createRegionTravelRegistry(definitions());
+ assert.equal(typeof registry.regions.set,'undefined');
+ assert.equal(typeof registry.regions.delete,'undefined');
+ assert.equal(typeof registry.regions.clear,'undefined');
+ assert.throws(()=>{registry.regions.set=()=>{};},TypeError);
+ assert.throws(()=>{registry.regions.get('meadow').travelPoints[0].target='meadow';},TypeError);
+ const source=registry.regions.get('meadow');
+ assert.throws(()=>{source.travelPoints.push({id:'forged',target:'cavern'});},TypeError);
+ assert.throws(()=>{source.travelPoints[0].at.x=0;},TypeError);
+ assert.deepEqual(authorizeRegionTravel(registry,{
+  fromRegionId:'meadow',targetRegionId:'cavern',position:{x:60.5,y:14,z:32.5},
+ }),{ok:true,travelPointId:'east-gate',arrival:{x:4,y:14,z:32}});
+});
