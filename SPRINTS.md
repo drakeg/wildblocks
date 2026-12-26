@@ -156,3 +156,23 @@ Start with isolated region snapshots in `server/region-store.mjs`. Strong ID val
 
 **Runner queue recovery (Dec 22):** The macos-26 Apple Silicon runner failed to receive a machine after 15 minutes. Cross-package macOS ARM64 from macos-26-intel with explicit validated architecture override, SHA256-verified native ARM64 runtime and Mach-O architecture inspection. Smoke bundled files using host Node with a clear cross-execution limitation, preserve real ARM64 acceptance.
 
+
+## Sprint 10 — WB-009 and WB-019 first foundations (Dec 26, 2026)
+
+**Goal:** Begin the requested advanced construction and weather roadmap while keeping legacy worlds and authoritative multiplayer secure. Do not preempt failing CI, release gates, or loss-of-save fixes. Scope this PR to independent, testable data-model foundations; separate PRs must make them playable.
+
+**Included in this PR:**
+- WB-009: validated immutable trigger definitions for pressure plates and push-buttons; bounded target distance, action whitelist, entry detection, cooldowns and commands without world mutation.
+- WB-019: deterministic climate-sensitive clear/cloud/rain/storm/snow periods from world seed and authoritative tick, with no wall-clock dependence.
+- Automated tests for safe trigger evaluation, validation, cooldown, and reproducible weather. The focused tests ran locally on Node 22, **5 passed, 0 failed**. Full repository CI and native packaging remain to be verified.
+- User-requested WB-017 motorized craftable vehicle and WB-018 fireworks acceptance criteria entered into the backlog.
+
+**Explicitly not implemented:** no recipes, craftable trigger blocks, engine wiring, world-save changes, rain graphics, physical vehicle, firework effects, weather/audio UI or server integration. A pure model cannot be advertised as shipped gameplay.
+
+**Next playable slices (in priority order):**
+1. Make a pressure plate/button craftable and placeable, link to a door/light through clear UI, persist trigger definitions, and enforce activation on the authoritative server. Verify two-client pressure plate and push interactions, no spoofed coordinates and save/restart.
+2. Connect weather tick and seed to local/server world states and saves; render lightweight cloud/rain/snow/storm atmosphere with visual/accessibility settings; test deterministic restarts and two-client agreement.
+3. Prototype motor + wheel + axle + chassis recipes and one drivable cart, then add fuel and upgrades.
+4. Implement in-game-only fireworks visual effects and craftable launcher; automate launches using WB-009 with rate limits and reduced-flash support.
+
+**Definition of done:** Every user-facing story needs complete gameplay interaction and real workflow tests, not just model assertions. All nine platform CI gates must remain enabled and green, with native/device testing explicitly reported.
