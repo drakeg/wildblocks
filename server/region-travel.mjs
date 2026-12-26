@@ -44,7 +44,15 @@ export function createRegionTravelRegistry(definitions){
  for(const region of regions.values())
   for(const point of region.travelPoints)
    if(!regions.has(point.target)||point.target===region.id)throw Error('Invalid travel target.');
- return Object.freeze({regions});
+ // Freezing a Map does not freeze its entries: exposing the raw Map would let
+ // consumers inject forged gates or replace authorized destinations. Expose a
+ // read-only view instead, while retaining the existing get/has interface.
+ const readOnlyRegions=Object.freeze({
+  get(id){return regions.get(id);},
+  has(id){return regions.has(id);},
+  values(){return regions.values();},
+ });
+ return Object.freeze({regions:readOnlyRegions});
 }
 
 // Returns {ok:true, travelPointId, arrival} or {ok:false, reason}.
