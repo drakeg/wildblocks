@@ -1,6 +1,8 @@
 import { WorldLibrary } from "./world-library.js";
 import { mobileKey, mobileLook } from "./mobile-input.js";
 import { zoneAt } from "./zones.js";
+import { weatherAt } from "./weather.js";
+import { weatherPresentation } from "./weather-presentation.js";
 import { normalizeServerAddress, readSavedServers, saveServer, removeServer } from "./saved-servers.js";
 import { FOOD, MAX_HUNGER, CROP_SECONDS, eatFood, vitalsSnapshot } from "./food.js";
 import { bindBed, respawnNotice } from "./bed-spawn.js";
@@ -1536,9 +1538,15 @@ function renderSurvival(time){
   renderDoors();
   const elapsed=connected?(remoteSurvival?.elapsed||60):survival.elapsed;
   const day=dayState(elapsed),brightness=day.daylight;
-  const sky=new THREE.Color(0x111a35).lerp(new THREE.Color(0xb7d2cf),brightness);
+  // Derive weather from the shared seed and server-provided world clock.
+  // No client-controlled weather messages or additional save fields.
+  const climate='temperate';
+  const weather=weatherAt({seed:world.number,tick:Math.floor(Math.max(0,elapsed)*20),climate});
+  const conditions=weatherPresentation(weather.kind);
+  const sky=new THREE.Color(0x111a35).lerp(new THREE.Color(conditions.tint),brightness);
   renderer.setClearColor(sky);scene.fog.color.copy(sky);
-  ambient.intensity=.3+brightness*2;sun.intensity=.08+brightness*2;
+  scene.fog.near=conditions.fogNear;scene.fog.far=conditions.fogFar;
+  ambient.intensity=(.3+brightness*2)*conditions.light;sun.intensity=(.08+brightness*2)*conditions.light;
   sun.position.set(32+Math.cos(day.phase*Math.PI*2)*50,5+Math.sin(day.phase*Math.PI*2)*55,15);
   if(torchWorld!==world||torchVersion!==world.revision){renderTorches=torchesIn(world);torchWorld=world;torchVersion=world.revision;}
   const present=new Set(world.torches.keys());
@@ -1567,7 +1575,7 @@ function renderSurvival(time){
   }
   const zone=zoneAt(world,position);
   const location=zone?" · "+zone.name:"";
-  const text=(mode==='creative'?`${day.label} · Creative · no hostile creatures`:`${day.label} · Health ${vitals.health}/${MAX_HEALTH} · Hunger ${Math.ceil(vitals.hunger??MAX_HUNGER)}/${MAX_HUNGER} · Armor ${Math.round(protection(tools)*100)}% · ${weapon(tools).name}`)+location;
+  const text=(mode==='creative'?`${day.label} · Creative · no hostile creatures`:`${day.label} · Health ${vitals.health}/${MAX_HEALTH} · Hunger ${Math.ceil(vitals.hunger??MAX_HUNGER)}/${MAX_HUNGER} · Armor ${Math.round(protection(tools)*100)}% · ${weapon(tools).name}`)+location+' · '+conditions.label;
   if($('survival-hud').textContent!==text)$('survival-hud').textContent=text;
   $('survival-hud').classList.toggle('hungry',mode!=='creative'&&vitals.hunger<5);
   $('survival-hud').classList.toggle('hurt',vitals.hurt>0&&vitals.hurt<2);
