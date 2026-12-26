@@ -126,3 +126,31 @@ This request is committed as a **phased** product direction. Technical scope, de
 **Subsequent slices:** Test browser/PWA on Android; Capacitor package APK and debug device test; responsive account/workshop/hotbar UX; performance and input reliability; iOS packaging and TestFlight when signing accounts are authorized. Do not add paid build services or publish app-store listings without permission.
 
 **WB-016 iOS Sprint 9:** Native iOS SwiftPM project generated; unsigned simulator `xcodebuild` succeeded locally with Xcode 27.3. Add CI simulator artifact and ninth auto-merge gate, then test on an actual simulator/iPhone with player save, touch and secure networking. Do not describe as a signed IPA or TestFlight-ready build.
+
+## New gameplay requests — advanced mechanisms, vehicles, fireworks, weather (December 26, 2026)
+
+### WB-009 — Triggered mechanisms and affordable automation (P1)
+**Status:** Sprint 10 foundation in review; playable integration pending.
+**First playable slice:** Craft pressure plates (step) and push-buttons (interact), then link them to a nearby door or light without requiring a complex wiring network. Favor abundant timber, slate and iron, with multiple components per craft and clear recipe instructions. Provide placement and visible feedback, let players choose/remove links, and persist devices across save/restart.
+**Later slices:** Timers, motion/proximity sensors, switches, logic gates, relays, powered doors/elevators/traps, programmable-but-sandboxed sequences and blueprints; devices must never execute arbitrary code or use unbounded server loops.
+**Acceptance:** Survival recipes/costs and Creative access; client UI controls; server validates authenticated players, reach, ownership, inventory, block types and trigger activation; simultaneous players cannot create duplicate effects; duplicate steps are debounced; no item loss on unlink/removal; working save/restart and packaged GUI demonstration.
+**Foundation only:** `dist/automation.js` defines safe trigger types, bounded links, entry/button event evaluation and cooldowns. It returns commands but **does not execute them**, craft components, wire gameplay or persist state; untrusted client events must not be used as authoritative input.
+
+### WB-017 — Craftable motorized vehicles (P1 after first WB-009 playable slice)
+**Status:** Planned, not implemented.
+**Outcome:** Assemble an original drivable cart/buggy from obtainable parts, not a magically purchased vehicle.
+**Craft chain hypothesis:** Smelt iron -> forge axles and wheels -> craft chassis and steering -> craft motor and fuel/energy source -> assemble a slow one-seat buggy at a garage/workbench. Add upgrades (cargo, lights, traction, multi-seat) after basic driving. Exact recipes/resources to be balanced against real gathering rates; Creative can prototype immediately.
+**Acceptance:** One usable vehicle with mount/dismount, steering/braking, fuel or charge, safe speed and collision rules, world/chunk boundary handling, server-authoritative position and inventory, ownership/locking, stable saves/restarts and mobile input. No duplication on destruction or disconnect; preserve player builds.
+
+### WB-018 — Craftable in-game fireworks (P2)
+**Status:** Planned, not implemented.
+**Outcome:** Players can build a festive launcher and craft original visual fireworks with different color/effect recipes, safe in-game-only effects and satisfying audio.
+**Craft chain hypothesis:** Gather paper/fiber, mineral pigments and fuel ingredients -> craft star/effect cartridges -> assemble launch tubes -> launch a limited-ammo show. Recipes are game abstractions, not real-world pyrotechnic instructions. Add an automation trigger and optional sequencer to coordinate shows.
+**Acceptance:** Fireworks consume their in-game ingredients once; particle/audio effects are bounded and accessible (reduced-flashes option); server authorizes launches and rate-limits multiplayer events; effects do not damage or overwrite player structures by default; saved inventories and multiplayer animation agree.
+
+### WB-019 — Weather systems (P1)
+**Status:** Sprint 10 deterministic simulation foundation in review; graphical/live integration pending.
+**First playable slice:** Day/night-linked clouds, rainfall, storms, wind and snow in cold zones, with local visual/audio effects, weather HUD and administrator/gameplay settings. Predictable per-world persistence, with singleplayer pause and server authoritative ticking.
+**Later:** Wet/dry ground visuals, weather-reactive farming, lightning visuals with accessibility option, wind movement, fog, seasonal/biome variation, weather station sensors/trigger integration, configurable frequency/intensity. Ensure particle budgets and mobile performance.
+**Acceptance:** Same world seed + authoritative tick + climate yields same state after reload; no client-forged weather; player weather visible with performance settings on desktop/mobile; persistence/restart, multiplayer and pause behavior tested. Weather must not silently harm player builds or crops.
+**Foundation only:** `dist/weather.js` computes deterministic clear/cloudy/rain/storm/snow by tick, seed and climate. It **does not** yet render weather or alter the running game.
