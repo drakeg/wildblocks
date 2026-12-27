@@ -9,7 +9,7 @@ const key = (x,y,z) => `${x},${y},${z}`;
 // vertical contact prevents activation from players walking underneath it.
 export function plateAt(world, position) {
   if(!position || ![position.x,position.y,position.z].every(Number.isFinite))return null;
-  const x=Math.floor(position.x),z=Math.floor(position.z),y=Math.floor(position.y-0.05)-1;
+  const x=Math.floor(position.x),z=Math.floor(position.z),y=Math.floor(position.y+0.05)-1;
   if(!world.inside(x,y,z) || Math.abs(position.y-(y+1))>0.22 || world.get(x,y,z)!==PRESSURE_PLATE_ID)return null;
   return {x,y,z,key:key(x,y,z)};
 }
