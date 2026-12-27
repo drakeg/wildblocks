@@ -1,4 +1,5 @@
 import { WorldLibrary } from "./world-library.js";
+import { updatePressurePlates } from "./pressure-plates.js";
 import { mobileKey, mobileLook } from "./mobile-input.js";
 import { zoneAt } from "./zones.js";
 import { weatherAt } from "./weather.js";
@@ -42,6 +43,7 @@ import {
 const $ = (id) => document.getElementById(id),
   storageKey = "wildblocks.gathering.v2";
 let library, libraryError = "";
+let plateWorld=null, occupiedPressurePlates=new Set();
 let sessionStarted = false;
 let initialPlayerState;
 let survival = new Survival(), vitals = playerVitals(), remoteSurvival = null, selectedRecipe = "boards";
@@ -212,11 +214,11 @@ function buildChunk(cx, cz) {
       for (let y = 0; y < HEIGHT; y++) {
         const id = world.get(x, y, z);
         if (!id || [20,25].includes(id)) continue;
-        if ([9,15,16,17,19,21,22,23,24,27,28,33].includes(id)) {
+        if ([9,15,16,17,19,21,22,23,24,27,28,33,34].includes(id)) {
           const legs=[[.07,0,.07,.12,.7,.12,.8],[.81,0,.07,.12,.7,.12,.8],[.07,0,.81,.12,.7,.12,.8],[.81,0,.81,.12,.7,.12,.8]];
           const stage=cropStage(world.crops.get(`${x},${y},${z}`)?.growth||0),height=.2+stage*.23;
           const cropPieces=[.22,.5,.76].flatMap(px=>[[px,0,.3,.055,height,.055,.8],[px-.07,height*.65,.24,.2,.08,.16,1.2]]);
-          const pieces = id===33 ? BED_PIECES : id===28 ? cropPieces : id===27 ? [[0,0,0,1,.96,1,1],...[.1,.4,.7].map(px=>[px,.96,0,.08,.04,1,.65])] : id===21 ? [[0,0,.43,.1,1,.14,.8],[.9,0,.43,.1,1,.14,.8],[.1,0,.43,.8,.1,.14,.8],[.1,.9,.43,.8,.1,.14,.8],[.48,.1,.43,.04,.8,.14,.8]] : id===22 ? [...legs,[0,.7,0,1,.14,1,1.15]] : id===23 ? [...legs,[0,.45,0,1,.13,1,1.1],[0,.58,.85,1,.42,.12,.9]] : id===24 ? [[.04,0,.06,.92,.72,.88,.85],[.02,.72,.04,.96,.17,.92,1.15],[.43,.5,.025,.14,.24,.05,.45]] : id===15 ? [[0,0,0,1,1,1,.9],[.15,.2,-.015,.7,.5,.02,.2],[.1,.12,-.025,.8,.08,.03,1.3]] : id===16 ? [[.2,0,.2,.6,.18,.6,.8],[.35,.18,.35,.3,.45,.3,.75],[.04,.6,.1,.92,.3,.8,1.2],[.85,.6,.3,.2,.2,.35,1]] : id===17 ? [[.05,0,.05,.9,.35,.9,.8],[.12,.35,.42,.76,.42,.12,1.3]] : id===19 ? [[0,0,0,1,1,1,.9],[0,.18,-.01,1,.08,.02,.45],[0,.72,-.01,1,.08,.02,.45],[.15,0,-.02,.1,1,.02,.6],[.75,0,-.02,.1,1,.02,.6]] : [
+          const pieces = id===34 ? [[0,0,0,1,.85,1,.77],[.06,.85,.06,.88,.15,.88,1.35]] : id===33 ? BED_PIECES : id===28 ? cropPieces : id===27 ? [[0,0,0,1,.96,1,1],...[.1,.4,.7].map(px=>[px,.96,0,.08,.04,1,.65])] : id===21 ? [[0,0,.43,.1,1,.14,.8],[.9,0,.43,.1,1,.14,.8],[.1,0,.43,.8,.1,.14,.8],[.1,.9,.43,.8,.1,.14,.8],[.48,.1,.43,.04,.8,.14,.8]] : id===22 ? [...legs,[0,.7,0,1,.14,1,1.15]] : id===23 ? [...legs,[0,.45,0,1,.13,1,1.1],[0,.58,.85,1,.42,.12,.9]] : id===24 ? [[.04,0,.06,.92,.72,.88,.85],[.02,.72,.04,.96,.17,.92,1.15],[.43,.5,.025,.14,.24,.05,.45]] : id===15 ? [[0,0,0,1,1,1,.9],[.15,.2,-.015,.7,.5,.02,.2],[.1,.12,-.025,.8,.08,.03,1.3]] : id===16 ? [[.2,0,.2,.6,.18,.6,.8],[.35,.18,.35,.3,.45,.3,.75],[.04,.6,.1,.92,.3,.8,1.2],[.85,.6,.3,.2,.2,.35,1]] : id===17 ? [[.05,0,.05,.9,.35,.9,.8],[.12,.35,.42,.76,.42,.12,1.3]] : id===19 ? [[0,0,0,1,1,1,.9],[0,.18,-.01,1,.08,.02,.45],[0,.72,-.01,1,.08,.02,.45],[.15,0,-.02,.1,1,.02,.6],[.75,0,-.02,.1,1,.02,.6]] : [
             [0, 0.76, 0, 1, 0.24, 1, 1.2],
             [0.06, 0, 0.06, 0.16, 0.76, 0.16, 0.8],
             [0.78, 0, 0.06, 0.16, 0.76, 0.16, 0.8],
@@ -939,6 +941,12 @@ function frame(time) {
     const oldX = position.x,
       oldZ = position.z;
     grounded = movePlayer(world, position, velocity, dt);
+    if(!connected){
+      if(plateWorld!==world){plateWorld=world;occupiedPressurePlates=new Set();}
+      const result=updatePressurePlates(world,[position],occupiedPressurePlates);
+      occupiedPressurePlates=result.occupied;
+      if(result.activated.length){changed();toast("Pressure plate activated a nearby door.");}
+    }
     const walking = Math.hypot(position.x - oldX, position.z - oldZ) > 0.0001;
     const picked = connected
       ? []
