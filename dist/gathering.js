@@ -35,7 +35,7 @@ export class Gathering {
     if (
       saved !== undefined &&
       (!Array.isArray(saved) ||
-        ![7, 9, 10, 11, 20, 27, 33, MATERIALS.length].includes(saved.length) ||
+        ![7, 9, 10, 11, 20, 27, 33, 34, MATERIALS.length].includes(saved.length) ||
         saved.some((n) => !Number.isInteger(n) || n < 0 || n > 9999) ||
         saved[0] !== 0)
     )
