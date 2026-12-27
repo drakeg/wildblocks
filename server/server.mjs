@@ -1,4 +1,5 @@
 import { eatFood, vitalsSnapshot } from "../dist/food.js";
+import { updatePressurePlates } from "../dist/pressure-plates.js";
 import { bindBed } from "../dist/bed-spawn.js";
 import { farmAction, updateCrops } from "../dist/farming.js";
 import { canReachContainer, containerView, transferContainer, INTERACT_REACH } from "../dist/interactions.js";
@@ -55,6 +56,7 @@ export async function startServer({
     throw Error("Invalid server game type.");
   let gameMode = mode ?? "survival";
   let survival = new Survival();
+  let occupiedPressurePlates = new Set();
   let authBusy = 0;
   let world = new World(seed),
     drops = new Drops(),
@@ -560,6 +562,10 @@ export async function startServer({
       return u;
     }), gameMode);
     if(updateCrops(world,.05,dayState(survival.elapsed).daylight))revision++;
+    const present=[...users.values()].filter(u=>u.active&&now-u.lastSeen<5000);
+    const triggered=updatePressurePlates(world,present,occupiedPressurePlates);
+    occupiedPressurePlates=triggered.occupied;
+    if(triggered.activated.length){revision++;dirty=true;}
     dirty = true;
     drops.update(world, 0.05, { x: -100, y: 0, z: -100 }, false, () => false);
     for (const u of users.values()) {

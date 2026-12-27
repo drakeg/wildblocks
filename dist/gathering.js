@@ -28,14 +28,14 @@ export const MINING_SECONDS = [
   2.8,
   2.2,
   Infinity,
-  1.25, .35, Infinity, Infinity, Infinity, Infinity, 2.2,
+  1.25, .35, Infinity, Infinity, Infinity, Infinity, 2.2, 0.8,
 ];
 export class Gathering {
   constructor(saved, layout) {
     if (
       saved !== undefined &&
       (!Array.isArray(saved) ||
-        ![7, 9, 10, 11, 20, 27, 33, MATERIALS.length].includes(saved.length) ||
+        ![7, 9, 10, 11, 20, 27, 33, 34, MATERIALS.length].includes(saved.length) ||
         saved.some((n) => !Number.isInteger(n) || n < 0 || n > 9999) ||
         saved[0] !== 0)
     )
@@ -168,6 +168,7 @@ export class Gathering {
     )
       return false;
     if(id===24&&world.containers.size>=2048)return false;
+    if(id===34&&!world.get(x,y-1,z))return false;
     if(id===20) {
       if(overlapsBlock(player,x,y+1,z)||world.doors.size>=2048||!world.placeDoor(x,y,z,facing))return false;
     } else {

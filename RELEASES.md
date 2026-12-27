@@ -141,3 +141,8 @@ The Capacitor Android native project uses the existing tracked `dist/` browser g
 ### WB-016 iOS Simulator development build (post-v0.14.0, not a public iOS release)
 
 The Capacitor 8 SwiftPM native iOS project mirrors the `dist/` gameplay bundle and uses the same bundle ID as the Android debug package. Xcode 27.3 on an authorized Mac successfully built the unsigned generic iOS Simulator target (no account or paid signing). The CI simulator build will upload an `.app` ZIP if successful; this cannot be installed on a physical iPhone and is not an IPA, App Store, or TestFlight release. Device tests, sandbox save/export, touch UX, and HTTPS/CORS multiplayer checks remain pending. Existing desktop v0.14.0 downloads are unaffected.
+
+
+## Pending / unreleased WB-009 pressure-plate feature
+
+The first automated-door trigger is under PR review. It adds a craftable pressure plate that opens or closes the nearest door within eight blocks when stepped on. No version bump or release assets have been published. Before release, require all normal CI jobs, server and native GUI walk-on/step-off interaction verification, save/restore, two-player debouncing, and old-inventory compatibility. Do not claim this item is shipped while the PR is open.
