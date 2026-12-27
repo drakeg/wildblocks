@@ -185,3 +185,16 @@ Start with isolated region snapshots in `server/region-store.mjs`. Strong ID val
 - **Still outstanding:** actual rain/snow particles, weather audio, configurable local climate and multiplayer biome settings, configurable accessibility and device performance, native screenshots and manual play. Do not describe this as a completed weather system.
 - **Verification pending:** full Node tests/checks/audit and nine native GitHub CI gates.
 - Next weather slice should add capped precipitation particles with roof occlusion and reduced-effects settings, then safe climate control. Continue the previously scheduled trigger-to-door playable integration.
+
+
+## Sprint 10 continuation — WB-009 playable pressure plates (Dec 26, 2026)
+
+**Goal:** Make the first inexpensive, player-craftable trigger operate a real door in single-player and self-hosted multiplayer, reusing the current save format and game systems.
+
+**Implemented in PR:** Survival recipe yields two timber pressure plates from 3 boards + 1 slate; Creative provides the block without cost. Material 34 can be placed on a solid block and gathered again; world edits, inventory and existing door states persist through normal snapshots. A player standing on the plate activates the nearest door within 8 Manhattan blocks, with no wiring required. A shared set of occupied plates prevents repeat activations from standing still or from multiple players. Walking off and returning allows another activation. Server evaluation uses the validated server-side player positions, not arbitrary client trigger messages; existing doorway occupancy protection prevents closing on players. Client adds a distinguishable block appearance and an original icon.
+
+**Tests added:** crafting resource consumption, activation/debounce, simultaneous players, invalid vertical contact, removed plate, door obstruction and snapshot restore. CI / platform packaged acceptance must still be verified. No tests may be claimed green until actually run.
+
+**Limitations:** This is the simple automatic nearest-door slice, not a configurable link UI, wired circuitry, timers or buttons. The plate is a walkable full voxel with a patterned upper surface; low-profile collision/shape and high-fidelity animation are future UX work. Do not advertise customizable circuit logic yet.
+
+**Next:** Verify CI and native gameplay/graphics, then add player-selected links and push buttons, followed by timers. Preserve server authority and world saves; investigate weather particles in a separate WB-019 slice.
