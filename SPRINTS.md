@@ -198,3 +198,14 @@ Start with isolated region snapshots in `server/region-store.mjs`. Strong ID val
 **Limitations:** This is the simple automatic nearest-door slice, not a configurable link UI, wired circuitry, timers or buttons. The plate is a walkable full voxel with a patterned upper surface; low-profile collision/shape and high-fidelity animation are future UX work. Do not advertise customizable circuit logic yet.
 
 **Next:** Verify CI and native gameplay/graphics, then add player-selected links and push buttons, followed by timers. Preserve server authority and world saves; investigate weather particles in a separate WB-019 slice.
+
+
+## Sprint 10 continuation — WB-009 push button interaction (Dec 27, 2026)
+
+**Goal:** Add a second playable, inexpensive advanced craft using the existing protected interaction system.
+
+The new timber push button uses 2 boards + 1 slate to craft 3 devices, available without rare ore or a special station. A player places a button as a voxel and uses R/right-click while pointing at it to toggle the nearest door within eight blocks. The local UI and dedicated server both use authoritative raycast hit information. Server rejects inactive players and missing/blocked doors. Existing world snapshots persist button blocks and door states without a format bump. Old inventory/chest array sizes remain accepted.
+
+Tests added for crafting, repeated use, invalid/removed targets, occupied doors, and saved world restoration. **Full CI, native GUI and server HTTP end-to-end acceptance remain unverified**. This slice provides automatic nearest-door selection, not explicit target links, low-profile wall-mounted buttons or advanced timer logic.
+
+Next prioritized slice: selectable device links with ownership validation and persistence; timers after links. WB-019 precipitation visuals remain in backlog. Do not call this released until verified platform CI and native gameplay testing.
