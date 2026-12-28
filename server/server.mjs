@@ -1,5 +1,5 @@
 import { eatFood, vitalsSnapshot } from "../dist/food.js";
-import { updatePressurePlates } from "../dist/pressure-plates.js";
+import { updatePressurePlates, pushButton } from "../dist/pressure-plates.js";
 import { bindBed } from "../dist/bed-spawn.js";
 import { farmAction, updateCrops } from "../dist/farming.js";
 import { canReachContainer, containerView, transferContainer, INTERACT_REACH } from "../dist/interactions.js";
@@ -409,6 +409,12 @@ export async function startServer({
           await body(req);
           const hit=raycast(world,{x:u.position.x,y:u.position.y+1.62,z:u.position.z},u.direction,INTERACT_REACH);
           if(!hit)fail(409,"Move closer and point at an interactable object.");
+          if(hit.id===35){
+            if(!u.active)fail(409,"Return to the game before using a button.");
+            const result=pushButton(world,hit,[...users.values()].filter(other=>now-other.lastSeen<5000));
+            if(!result.ok)fail(409,result.reason==="no-nearby-door"?"No nearby timber door.":"The doorway must be clear.");
+            revision++;dirty=true;save();return json(res,200,state(u));
+          }
           if(hit.id===33){
             if(!u.active||!bindBed(world,u.vitals,hit))fail(409,"Move closer and clear a safe space beside the bed.");
             dirty=true;save();return json(res,200,state(u));
