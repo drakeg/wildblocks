@@ -58,3 +58,6 @@ Player-requested roadmap, detailed acceptance in [tasks/todo.md](tasks/todo.md):
 
 
 **WB-009 first playable slice (Dec 26):** New pressure-plate PR adds a craftable floor trigger that automatically toggles the nearest door within 8 blocks when stepped on, with multiplayer server evaluation, debounce, original icon, and world/inventory persistence. Full native GUI and CI acceptance pending. Next: explicit target links, push buttons and timed outputs; keep these separate from foundational generic trigger definitions.
+
+
+**WB-009 push-button follow-up (Dec 27):** Next PR adds craftable push buttons with R/right-click interaction targeting the nearest door, original icon, server-side raycast enforcement, five focused tests and legacy save compatibility. CI / packaged GUI verification outstanding. Explicit target selection, timers, sensors and chained automation are not yet implemented.
