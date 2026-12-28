@@ -28,14 +28,14 @@ export const MINING_SECONDS = [
   2.8,
   2.2,
   Infinity,
-  1.25, .35, Infinity, Infinity, Infinity, Infinity, 2.2, 0.8,
+  1.25, .35, Infinity, Infinity, Infinity, Infinity, 2.2, 0.8, 0.65,
 ];
 export class Gathering {
   constructor(saved, layout) {
     if (
       saved !== undefined &&
       (!Array.isArray(saved) ||
-        ![7, 9, 10, 11, 20, 27, 33, 34, MATERIALS.length].includes(saved.length) ||
+        ![7, 9, 10, 11, 20, 27, 33, 34, 35, MATERIALS.length].includes(saved.length) ||
         saved.some((n) => !Number.isInteger(n) || n < 0 || n > 9999) ||
         saved[0] !== 0)
     )

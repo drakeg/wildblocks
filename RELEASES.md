@@ -146,3 +146,8 @@ The Capacitor 8 SwiftPM native iOS project mirrors the `dist/` gameplay bundle a
 ## Pending / unreleased WB-009 pressure-plate feature
 
 The first automated-door trigger is under PR review. It adds a craftable pressure plate that opens or closes the nearest door within eight blocks when stepped on. No version bump or release assets have been published. Before release, require all normal CI jobs, server and native GUI walk-on/step-off interaction verification, save/restore, two-player debouncing, and old-inventory compatibility. Do not claim this item is shipped while the PR is open.
+
+
+## Pending / unreleased push button follow-up
+
+A WB-009 PR adds a 3-button crafting recipe and click-to-toggle interaction with nearby doors. This is not yet a release. Require normal CI and native/multiplayer hands-on verification before publishing or claiming feature acceptance.
