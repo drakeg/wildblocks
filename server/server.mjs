@@ -1,5 +1,6 @@
 import { eatFood, vitalsSnapshot } from "../dist/food.js";
 import { updatePressurePlates, pushButton } from "../dist/pressure-plates.js";
+import { cycleDeviceLink } from "../dist/device-links.js";
 import { bindBed } from "../dist/bed-spawn.js";
 import { farmAction, updateCrops } from "../dist/farming.js";
 import { canReachContainer, containerView, transferContainer, INTERACT_REACH } from "../dist/interactions.js";
@@ -404,6 +405,15 @@ export async function startServer({
           const hit=raycast(world,{x:u.position.x,y:u.position.y+1.62,z:u.position.z},u.direction,5);
           const result=farmAction(world,u,hit,input.action,gameMode);if(!result.ok)fail(409,result.error);
           world.flushDrops(drops);revision++;dirty=true;save();return json(res,200,state(u));
+        }
+        if(path==="/api/link"&&req.method==="POST"){
+          await body(req);
+          if(!u.active)fail(409,"Return to the game before configuring a trigger.");
+          const hit=raycast(world,{x:u.position.x,y:u.position.y+1.62,z:u.position.z},u.direction,INTERACT_REACH);
+          const result=cycleDeviceLink(world,hit);
+          if(!result.ok)fail(409,result.reason==="no-nearby-door"?"Place a timber door within eight blocks.":"Aim at a nearby button or pressure plate.");
+          revision++;dirty=true;save();
+          return json(res,200,{...state(u),linkSelection:result});
         }
         if(path==="/api/interact"&&req.method==="POST") {
           await body(req);

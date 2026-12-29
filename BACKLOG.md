@@ -61,3 +61,6 @@ Player-requested roadmap, detailed acceptance in [tasks/todo.md](tasks/todo.md):
 
 
 **WB-009 push-button follow-up (Dec 27):** Next PR adds craftable push buttons with R/right-click interaction targeting the nearest door, original icon, server-side raycast enforcement, five focused tests and legacy save compatibility. CI / packaged GUI verification outstanding. Explicit target selection, timers, sensors and chained automation are not yet implemented.
+
+
+**WB-009 configurable links (Dec 28):** Shift+R on a plate/button cycles explicit timber-door targets within 8 blocks, then returns to automatic nearest selection. Links persist in world snapshots and are cleaned up when devices/doors are removed. Multiplayer selection is authenticated and server-raycast. Node unit suite and focused HTTP acceptance passed on an isolated Mac test checkout; native desktop/mobile UI and full platform CI remain pending. Next: UX feedback, timers, sensors and more device types.

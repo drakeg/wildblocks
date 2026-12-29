@@ -1,5 +1,6 @@
 import { WorldLibrary } from "./world-library.js";
 import { updatePressurePlates, pushButton } from "./pressure-plates.js";
+import { cycleDeviceLink } from "./device-links.js";
 import { mobileKey, mobileLook } from "./mobile-input.js";
 import { zoneAt } from "./zones.js";
 import { weatherAt } from "./weather.js";
@@ -679,7 +680,7 @@ addEventListener("keydown", (e) => {
     return;
   }
   if (e.code === "KeyQ") {e.preventDefault();if(!e.repeat)eatSelected();return;}
-  if (e.code === "KeyR") {e.preventDefault();if(!e.repeat)useTarget();return;}
+  if (e.code === "KeyR") {e.preventDefault();if(!e.repeat)(e.shiftKey?configureDeviceLink():useTarget());return;}
   if (e.code === "KeyF") { e.preventDefault(); attackCreature(); return; }
   if (e.code === "KeyC") {
     e.preventDefault();
@@ -1017,7 +1018,7 @@ function frame(time) {
     if (hit) {
       outline.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
       $("target").textContent =
-        `${MATERIALS[hit.id].name}${hit.id===28?(world.crops.get(`${hit.x},${hit.y},${hit.z}`)?.growth>=CROP_SECONDS?" · R to harvest":" · Growing · needs daylight & open sky"):hit.id===27?" · R to plant seeds":""}${[19,24].includes(hit.id)?" · R / right-click to open":hit.id===20?" · R / right-click to open or close":""} · ${hit.distance > rule.reach ? "Out of reach" : !rule.allowed ? "Requires " + (hit.id===12?"an Iron pick":hit.id===11?"a Slate or Iron pick":"a pick") : rule.name}`;
+        `${MATERIALS[hit.id].name}${hit.id===28?(world.crops.get(`${hit.x},${hit.y},${hit.z}`)?.growth>=CROP_SECONDS?" · R to harvest":" · Growing · needs daylight & open sky"):hit.id===27?" · R to plant seeds":""}${[34,35].includes(hit.id)?" · Shift+R to select door":""}${[19,24].includes(hit.id)?" · R / right-click to open":hit.id===20?" · R / right-click to open or close":""} · ${hit.distance > rule.reach ? "Out of reach" : !rule.allowed ? "Requires " + (hit.id===12?"an Iron pick":hit.id===11?"a Slate or Iron pick":"a pick") : rule.name}`;
     } else $("target").textContent = "";
   } else {
     outline.visible = false;
@@ -1597,6 +1598,22 @@ function containerUI(){if(!openStorage)return;const slot=(id,count,direction)=>`
 function closeContainer(){$("container-panel").hidden=true;openStorage=null;$("play").onclick();}
 $("close-container").onclick=closeContainer;
 $("container-panel").onclick=async e=>{const b=e.target.closest('[data-item]');if(!b||!openStorage)return;const input={x:openStorage.x,y:openStorage.y,z:openStorage.z,id:Number(b.dataset.item),direction:b.dataset.direction,count:$("transfer-count").value==='all'?9999:1};try{if(connected){applyServerState(await network.request('container',input));}else{if(!canReachContainer(world,position,input.x,input.y,input.z))throw Error('Move closer to the container.');const result=transferContainer(world,gathering,input);if(result.error)throw Error(result.error);openStorage=containerView(world,input.x,input.y,input.z);containerUI();inventoryUI();changed();}}catch(error){toast(error.message);}};
+function configureDeviceLink(){
+  if(!active||!hit||hit.distance>5||![34,35].includes(hit.id))return false;
+  if(connected){
+    sendInputNow();
+    network.request('link',{}).then(state=>{
+      applyServerState(state);
+      const selection=state.linkSelection;
+      toast(selection?.ok?(selection.mode==='linked'?'Linked door at ':'Automatic nearest door · ')+[selection.target.x,selection.target.y,selection.target.z].join(', '):'Could not configure this trigger.');
+    }).catch(error=>toast(error.message));
+  } else {
+    const result=cycleDeviceLink(world,hit);
+    if(result.ok){changed();toast((result.mode==='linked'?'Linked door at ':'Automatic nearest door · ')+[result.target.x,result.target.y,result.target.z].join(', '));}
+    else toast(result.reason==='no-nearby-door'?'Place a timber door within eight blocks.':'Cannot configure this trigger.');
+  }
+  return true;
+}
 function useTarget(){if(!hit||hit.distance>5)return false;
   if([27,28].includes(hit.id)||([1,2].includes(hit.id)&&(tools.has('timber-hoe')||mode==='creative'))){
     const action=hit.id===28?'harvest':hit.id===27?'plant':'till';

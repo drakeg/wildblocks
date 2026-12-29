@@ -1,6 +1,7 @@
 // WB-009: pressure plates use player positions from the authoritative world,
 // never coordinates sent as activation requests. A plate is a full walkable
 // voxel in this first slice; its patterned top is the contact surface.
+import {linkedDoor} from "./device-links.js";
 export const PRESSURE_PLATE_ID = 34;
 export const PUSH_BUTTON_ID = 35;
 export const PLATE_RANGE = 8;
@@ -40,7 +41,7 @@ export function updatePressurePlates(world,players,occupied=new Set()){
   for(const plateKey of next){
     if(occupied.has(plateKey))continue;
     const [x,y,z]=plateKey.split(',').map(Number);
-    const door=closestDoor(world,{x,y,z});
+    const door=linkedDoor(world,{x,y,z});
     if(door && world.toggleDoor(door.x,door.y,door.z,players))activated.push(Object.freeze({plate:plateKey,door:key(door.x,door.y,door.z)}));
   }
   return {occupied:next,activated};
@@ -52,7 +53,7 @@ export function updatePressurePlates(world,players,occupied=new Set()){
 export function pushButton(world,hit,players=[]){
   if(!hit||hit.id!==PUSH_BUTTON_ID||!world.inside(hit.x,hit.y,hit.z)
      ||world.get(hit.x,hit.y,hit.z)!==PUSH_BUTTON_ID)return {ok:false,reason:'invalid-button'};
-  const door=closestDoor(world,{x:hit.x,y:hit.y,z:hit.z});
+  const door=linkedDoor(world,{x:hit.x,y:hit.y,z:hit.z});
   if(!door)return {ok:false,reason:'no-nearby-door'};
   if(!world.toggleDoor(door.x,door.y,door.z,players))return {ok:false,reason:'doorway-blocked'};
   return {ok:true,door:key(door.x,door.y,door.z)};

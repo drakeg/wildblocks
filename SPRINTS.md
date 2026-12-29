@@ -209,3 +209,16 @@ The new timber push button uses 2 boards + 1 slate to craft 3 devices, available
 Tests added for crafting, repeated use, invalid/removed targets, occupied doors, and saved world restoration. **Full CI, native GUI and server HTTP end-to-end acceptance remain unverified**. This slice provides automatic nearest-door selection, not explicit target links, low-profile wall-mounted buttons or advanced timer logic.
 
 Next prioritized slice: selectable device links with ownership validation and persistence; timers after links. WB-019 precipitation visuals remain in backlog. Do not call this released until verified platform CI and native gameplay testing.
+
+
+## Sprint 10 continuation — explicit device-to-door links (December 28, 2026)
+
+**Goal:** Let players choose which nearby door a pressure plate or push button controls instead of being limited to the closest one.
+
+**Implementation:** While aiming within 5 blocks of a placed plate/button, press **Shift+R** to select a target door. Successive uses cycle among nearby doors (nearest first) and then back to automatic nearest-door behavior. Each link is capped to Manhattan distance 8, at most 256 configured links per world, and can target only a real timber door. Both plate step and button R/right-click activation honor selected targets. Removing source or target clears the connection. Snapshot version stays 1; older worlds without `deviceLinks` load in automatic mode. Multiplayer `POST /api/link` requires a signed-in, active player and uses the server-side raycast, ignoring client-supplied world coordinates. In-game targeting prompt and toast provide feedback. Link selection is available to all authenticated players; per-player edit ownership is future policy work.
+
+**Verification:** Isolated MacBook Pro checkout, Node 22.23.4: `npm test` passed 162/162 and `npm run check` exited 0 before the new HTTP test was added. New production HTTP test subsequently passed 1/1, validating unauthenticated and inactive rejection, forged coordinates ignored, target selection, live push-button action and persistence across server restart. Full suite should be rerun after the final commits; native package compilation and gameplay GUI acceptance remain pending. No CI gate weakened.
+
+**Next:** Native playable Shift+R and tablet control QA, visual linked-door indicator, ownership/delegation and simple timers. Avoid claiming this feature released until packaging and CI pass.
+
+**Final focused verification (Dec 28):** On the authorized MacBook Pro, isolated temporary checkout of branch at HEAD: `npm test` passed **163/163**, and `npm run check` returned exit 0 (syntax and README badges). Real HTTP `/api/link` exercise included. These do not replace the required GitHub Actions native build matrix or hands-on GUI testing.
