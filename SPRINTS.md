@@ -220,3 +220,5 @@ Next prioritized slice: selectable device links with ownership validation and pe
 **Verification:** Isolated MacBook Pro checkout, Node 22.23.4: `npm test` passed 162/162 and `npm run check` exited 0 before the new HTTP test was added. New production HTTP test subsequently passed 1/1, validating unauthenticated and inactive rejection, forged coordinates ignored, target selection, live push-button action and persistence across server restart. Full suite should be rerun after the final commits; native package compilation and gameplay GUI acceptance remain pending. No CI gate weakened.
 
 **Next:** Native playable Shift+R and tablet control QA, visual linked-door indicator, ownership/delegation and simple timers. Avoid claiming this feature released until packaging and CI pass.
+
+**Final focused verification (Dec 28):** On the authorized MacBook Pro, isolated temporary checkout of branch at HEAD: `npm test` passed **163/163**, and `npm run check` returned exit 0 (syntax and README badges). Real HTTP `/api/link` exercise included. These do not replace the required GitHub Actions native build matrix or hands-on GUI testing.
