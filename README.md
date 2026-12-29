@@ -227,3 +227,10 @@ World slots and backups share this browser/app’s local storage capacity. They 
 ### Development process
 
 Wildblocks uses weekly sprints, a prioritized story backlog, explicit acceptance checks, and playable reviews. See the [delivery process](tasks/plan.md), [backlog](tasks/todo.md), and [Sprint 1](tasks/sprints/01.md). Sprint work runs during active development sessions; these documents do not schedule unattended work.
+
+
+## Device automation — pressure plates, buttons and configurable links (unreleased)
+
+Craft timber pressure plates and buttons under Advanced crafting. Plates toggle the nearest nearby timber door when stepped on; buttons toggle one when aimed at and activated with **R** or right-click. To choose another door, stand within 5 blocks, aim at a plate or button, then press **Shift+R**. Repeat Shift+R to cycle through valid doors within eight blocks, then return to automatic nearest-door selection. The selected door coordinates appear in a message. Removing the device or target door removes its link.
+
+Survival recipes use common timber boards and slate; Creative permits testing mechanisms without ingredients. Multiplayer server mode authorizes link changes using the player session and aiming direction, not arbitrary coordinates. Device links are saved with the world. More advanced logic, timers, programmatic wiring and mobile-friendly link configuration are still planned, not released.
