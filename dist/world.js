@@ -1,4 +1,5 @@
 import { CROP_SECONDS } from "./food.js";
+import {restoreDeviceLinks,snapshotDeviceLinks,cleanupDeviceLinks} from "./device-links.js";
 import { generateSettlements, generateOres, SUPPLY_REGEN_MS } from "./settlements.js";
 export const SIZE = 64,
   HEIGHT = 40,
@@ -56,6 +57,7 @@ export class World {
     this.generation = generation;
     this.crops = new Map();
     this.doors = new Map();
+    this.deviceLinks = new Map();
     this.facing = new Map();
     this.containers = new Map();
     this.torches = new Map();
@@ -110,9 +112,13 @@ export class World {
       const by=old===25?y-1:y;
       for(const py of [by,by+1])if([20,25].includes(this.get(x,py,z))){this.raw(x,py,z,0);this.edits.set(`${x},${py},${z}`,0);this.dropSupportedTorches(x,py,z);}
       this.doors.delete(`${x},${by},${z}`);
+      cleanupDeviceLinks(this,{x,y:by,z});
     }
     if([19,24].includes(old)&&id!==old){if(old===19&&!this.restoring)this.harvestSupply(x,y,z);this.containers.delete(key);}
-    if(old!==id)this.facing.delete(key);
+    if(old!==id){
+      this.facing.delete(key);
+      if([34,35].includes(old))cleanupDeviceLinks(this,{x,y,z});
+    }
     if (id === 10) {
       const face = [[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].find(([nx,ny,nz]) => this.get(x-nx,y-ny,z-nz));
       if (face) return !!this.attachTorch(x-face[0],y-face[1],z-face[2],...face);
@@ -242,6 +248,7 @@ export class World {
       generation: this.generation,
       crops: [...this.crops.values()].map(c=>({...c})),
       doors: [...this.doors.values()].map(d=>({...d})),
+      deviceLinks: snapshotDeviceLinks(this),
       facing: [...this.facing].map(([key,facing])=>({key,facing})),
       containers: [...this.containers.values()].map(c=>({...c,counts:[...c.counts],order:[...c.order]})),
       torches: [...this.torches.values()],
@@ -297,6 +304,7 @@ export class World {
       for(const record of save.supplies){const site=w.supplies.find(s=>s.x===record.x&&s.y===record.y&&s.z===record.z);if(!site||!Number.isFinite(record.nextAt)||record.nextAt<0)throw Error("Invalid refill timer.");site.nextAt=record.nextAt;}
     }
     if(save.pendingDrops!==undefined){if(!Array.isArray(save.pendingDrops)||save.pendingDrops.length>8192||save.pendingDrops.some(d=>!d||![d.x,d.y,d.z].every(Number.isFinite)||d.x<0||d.z<0||d.x>=SIZE||d.z>=SIZE||d.y<0||d.y>HEIGHT||!Number.isInteger(d.id)||d.id<1||d.id>=MATERIALS.length))throw Error("Invalid pending resource drops.");w.pendingDrops.push(...save.pendingDrops);}
+    w.deviceLinks=restoreDeviceLinks(w,save.deviceLinks);
     return w;
   }
 }
