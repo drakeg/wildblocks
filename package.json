@@ -19,7 +19,7 @@
   "devDependencies": {
     "@capacitor/cli": "8.7.2",
     "@electron/packager": "20.3.1",
-    "electron": "45.8.2"
+    "electron": "45.8.3"
   },
   "version": "0.14.0",
   "main": "desktop/main.cjs",
